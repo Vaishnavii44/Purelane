@@ -21,7 +21,8 @@
   /* Reveal .pl-rv elements within a root. */
   function reveal(root) {
     var scope = root || document;
-    var els = scope.querySelectorAll ? scope.querySelectorAll('.pl-rv:not(.is-in)') : [];
+    var list = scope.querySelectorAll ? scope.querySelectorAll('.pl-rv:not(.is-in)') : [];
+    var els = [].slice.call(list);
     if (!('IntersectionObserver' in window) || REDUCE) {
       els.forEach(function (el) { el.classList.add('is-in'); });
       return;
@@ -35,9 +36,19 @@
           }
         });
       },
-      { rootMargin: '0px 0px -12% 0px', threshold: 0.12 }
+      { rootMargin: '0px 0px -8% 0px', threshold: 0.08 }
     );
-    els.forEach(function (el) { io.observe(el); });
+    var vh = window.innerHeight || document.documentElement.clientHeight;
+    els.forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      // Anything already in the first viewport reveals immediately (covers the
+      // bottom-aligned hero copy); everything below the fold reveals on scroll.
+      if (r.top < vh * 0.95 && r.bottom > 0) {
+        el.classList.add('is-in');
+      } else {
+        io.observe(el);
+      }
+    });
   }
   P.reveal = reveal;
 
