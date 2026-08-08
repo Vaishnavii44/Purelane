@@ -1,0 +1,397 @@
+{%- comment -%}
+  Purelane · Hero  (top of the homepage)
+  ---------------------------------------------------------------------------
+  A branded hero with a 1 -> 2 -> 3 product carousel and price tags. Copy,
+  promise badges and each slide (bottle art + label + price tag) are editor
+  blocks, so marketing can restyle the whole hero without code. The carousel
+  behaviour lives in purelane-hero.js and is registered with the shared motion
+  runtime, so it re-initialises safely on theme-editor reloads.
+{%- endcomment -%}
+<script src="{{ 'purelane-hero.js' | asset_url }}" defer="defer"></script>
+
+{%- liquid
+  assign anchor = section.settings.anchor | handle
+  assign slide_count = 0
+  for block in section.blocks
+    if block.type == 'slide'
+      assign slide_count = slide_count | plus: 1
+    endif
+  endfor
+-%}
+<section
+  {% if anchor != blank %}id="{{ anchor }}"{% endif %}
+  class="pl-section pl-hero"
+  data-pl-section="hero"
+  data-interval="{{ section.settings.interval }}"
+  {{ section.shopify_attributes }}
+>
+  <div class="pl-hero__overlay" aria-hidden="true"></div>
+
+  <div class="pl-hero__grid pl-wrap">
+    {%- assign badge_blocks = section.blocks | where: 'type', 'badge' -%}
+    {%- if badge_blocks.size > 0 -%}
+      <div class="pl-badges pl-glass-2" aria-label="Product promises">
+        {%- for block in badge_blocks -%}
+          <div class="pl-badge" {{ block.shopify_attributes }}>
+            <span class="pl-badge__i">{%- render 'purelane-icon', icon: block.settings.icon -%}</span>
+            <span>{{ block.settings.text }}</span>
+          </div>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+
+    <div class="pl-hero__copy">
+      <h1 class="pl-d1 pl-rv">
+        {{- section.settings.heading | escape | newline_to_br -}}
+        {%- if section.settings.accent != blank -%}<br><span class="pl-lime">{{ section.settings.accent }}</span>{%- endif -%}
+      </h1>
+      <div class="pl-rule pl-rv pl-rv-d1" aria-hidden="true"><i></i>{%- render 'purelane-icon', icon: 'leaf' -%}<i></i></div>
+      {%- if section.settings.lede != blank -%}
+        <p class="pl-lede pl-rv pl-rv-d2">{{ section.settings.lede }}</p>
+      {%- endif -%}
+      <div class="pl-hero__cta pl-rv pl-rv-d3">
+        {%- if section.settings.cta1_label != blank -%}
+          <a class="pl-btn pl-btn-primary" href="{{ section.settings.cta1_url | default: '#shop' }}">
+            {{ section.settings.cta1_label }}{%- render 'purelane-icon', icon: 'arrow', stroke_width: '2.2' -%}
+          </a>
+        {%- endif -%}
+        {%- if section.settings.cta2_label != blank -%}
+          <a class="pl-btn pl-btn-ghost" href="{{ section.settings.cta2_url | default: '#combos' }}">{{ section.settings.cta2_label }}</a>
+        {%- endif -%}
+      </div>
+
+      {%- if badge_blocks.size > 0 -%}
+        <div class="pl-badgestrip pl-rv pl-rv-d4">
+          {%- for block in badge_blocks -%}
+            <div class="pl-glass-2">{%- render 'purelane-icon', icon: block.settings.icon -%}{{ block.settings.text }}</div>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </div>
+
+    <div class="pl-hero__prod pl-rv pl-rv-d2">
+      <div class="pl-hstage">
+        {%- assign si = 0 -%}
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'slide' -%}
+            {%- liquid
+              assign a = block.settings.art_a
+              assign b = block.settings.art_b
+              assign c = block.settings.art_c
+              assign n = 0
+              if a != blank and a != 'none'
+                assign n = n | plus: 1
+              endif
+              if b != blank and b != 'none'
+                assign n = n | plus: 1
+              endif
+              if c != blank and c != 'none'
+                assign n = n | plus: 1
+              endif
+              if n == 0
+                assign n = 1
+              endif
+            -%}
+            <div
+              class="pl-hslide pl-hslide--{{ n }}{% if si == 0 %} is-on{% endif %}"
+              data-block-id="{{ block.id }}"
+              aria-hidden="{% if si == 0 %}false{% else %}true{% endif %}"
+              {{ block.shopify_attributes }}
+            >
+              {%- if a != blank and a != 'none' -%}{%- render 'purelane-hero-bottle', art: a, pos: 'a', delay: 1 -%}{%- endif -%}
+              {%- if b != blank and b != 'none' -%}{%- render 'purelane-hero-bottle', art: b, pos: 'b', delay: 2 -%}{%- endif -%}
+              {%- if c != blank and c != 'none' -%}{%- render 'purelane-hero-bottle', art: c, pos: 'c', delay: 3 -%}{%- endif -%}
+              <div class="pl-glass-2 pl-ptag">
+                {%- if block.settings.label != blank -%}<span class="pl-ptag__lbl">{{ block.settings.label }}</span>{%- endif -%}
+                <span class="pl-ptag__val">
+                  {%- if block.settings.price != blank -%}<strong>{{ block.settings.price }}</strong>{%- endif -%}
+                  {%- if block.settings.compare != blank -%}<s>{{ block.settings.compare }}</s>{%- endif -%}
+                </span>
+                {%- if block.settings.save != blank -%}<span class="pl-ptag__cut">{{ block.settings.save }}</span>{%- endif -%}
+              </div>
+            </div>
+            {%- assign si = si | plus: 1 -%}
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+
+      {%- if slide_count > 1 -%}
+        <div class="pl-hdots" role="group" aria-label="Choose how many products to preview">
+          {%- for j in (1..slide_count) -%}
+            <button type="button" class="{% if forloop.first %}is-on{% endif %}"{% if forloop.first %} aria-current="true"{% endif %} aria-label="Show slide {{ j }}"></button>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+.pl-section.pl-hero { padding: 150px 0 var(--pl-sec-y); }
+.pl-hero {
+  position: relative;
+  z-index: 2;
+  min-height: 100svh;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  background: linear-gradient(120deg, var(--pl-teal-1) 0%, var(--pl-teal-2) 55%, var(--pl-teal-ink) 100%);
+}
+.pl-hero__overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(102deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.58) 30%, rgba(255, 255, 255, 0.14) 54%, transparent 68%);
+}
+.pl-hero__grid { width: 100%; position: relative; z-index: 2; }
+.pl-hero__copy { max-width: 600px; position: relative; z-index: 3; }
+.pl-hero .pl-d1 { margin-bottom: 20px; }
+.pl-lime { color: var(--pl-accent); }
+.pl-hero .pl-rule { margin: 0 0 20px; }
+.pl-hero__cta { display: flex; gap: 11px; flex-wrap: wrap; margin-top: 26px; }
+
+.pl-hero__prod {
+  position: absolute;
+  right: 2%;
+  bottom: 28px;
+  width: min(50vw, 560px);
+  z-index: 2;
+  filter: drop-shadow(0 24px 40px rgba(1, 66, 59, 0.28));
+}
+
+.pl-badges {
+  position: absolute;
+  right: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 96px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 8px;
+  border-radius: 20px;
+}
+.pl-badge { text-align: center; padding: 11px 4px; }
+.pl-badge + .pl-badge { border-top: 1px solid rgba(75, 58, 143, 0.14); }
+.pl-badge__i {
+  width: 38px;
+  height: 38px;
+  margin: 0 auto 8px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(75, 58, 143, 0.08);
+  border: 1px solid rgba(75, 58, 143, 0.18);
+  color: var(--pl-accent);
+}
+.pl-badge__i svg { width: 19px; height: 19px; }
+.pl-badge span { display: block; font-size: 8.5px; font-weight: 700; letter-spacing: 0.11em; text-transform: uppercase; color: var(--pl-paper-2); line-height: 1.34; }
+
+.pl-badgestrip { display: flex; gap: 8px; margin-top: 24px; }
+.pl-badgestrip > div { flex: 1; text-align: center; padding: 11px 6px; border-radius: 14px; font-size: 8.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--pl-paper-2); line-height: 1.3; }
+.pl-badgestrip svg { width: 18px; height: 18px; margin: 0 auto 6px; color: var(--pl-accent); }
+
+.pl-hstage { position: relative; width: 100%; height: clamp(380px, 74svh, 680px); }
+.pl-hslide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding-right: 2%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.85s var(--pl-ease);
+}
+.pl-hslide.is-on { opacity: 1; pointer-events: auto; }
+.pl-hp {
+  position: relative;
+  width: auto;
+  flex: 0 0 auto;
+  background-repeat: no-repeat;
+  background-position: center bottom;
+  background-size: contain;
+  opacity: 0;
+  transform: translateY(28px) scale(0.94);
+  transition: opacity 0.8s var(--pl-ease), transform 0.8s var(--pl-ease);
+  filter: drop-shadow(0 22px 36px rgba(1, 66, 59, 0.3));
+}
+.pl-hslide.is-on .pl-hp { opacity: 1; transform: none; }
+.pl-hslide.is-on .pl-hp--d1 { transition-delay: 0.06s; }
+.pl-hslide.is-on .pl-hp--d2 { transition-delay: 0.3s; }
+.pl-hslide.is-on .pl-hp--d3 { transition-delay: 0.54s; }
+.pl-hslide--1 .pl-hp--a { height: 100%; z-index: 3; }
+.pl-hslide--2 .pl-hp--a { height: 80%; margin-right: -8%; z-index: 1; }
+.pl-hslide--2 .pl-hp--b { height: 97%; z-index: 3; }
+.pl-hslide--3 .pl-hp--a { height: 75%; margin-right: -8%; z-index: 1; order: 1; }
+.pl-hslide--3 .pl-hp--c { height: 97%; z-index: 3; order: 2; }
+.pl-hslide--3 .pl-hp--b { height: 79%; margin-left: -8%; z-index: 2; order: 3; }
+
+.pl-ptag {
+  position: absolute;
+  left: 0;
+  bottom: 2%;
+  z-index: 6;
+  padding: 11px 14px 12px;
+  border-radius: 16px;
+  max-width: 52%;
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.8s var(--pl-ease) 0.62s, transform 0.8s var(--pl-ease) 0.62s;
+}
+.pl-hslide.is-on .pl-ptag { opacity: 1; transform: none; }
+.pl-ptag__lbl { display: block; font-size: 9px; font-weight: 800; letter-spacing: 0.17em; text-transform: uppercase; color: var(--pl-accent); }
+.pl-ptag__val { display: flex; align-items: baseline; gap: 7px; margin-top: 5px; }
+.pl-ptag__val strong { font-family: var(--pl-font-display); font-size: 23px; font-weight: 800; letter-spacing: -0.02em; color: var(--pl-surface); line-height: 1; }
+.pl-ptag__val s { font-size: 12px; color: var(--pl-paper-3); }
+.pl-ptag__cut {
+  display: inline-block;
+  margin-top: 7px;
+  font-size: 8.4px;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(201, 118, 29, 0.16);
+  border: 1px solid rgba(201, 118, 29, 0.36);
+  color: var(--pl-green);
+}
+
+.pl-hdots { display: flex; gap: 7px; justify-content: center; align-items: center; margin-top: 8px; position: relative; z-index: 4; }
+.pl-hdots button { width: 6px; height: 6px; padding: 0; border: 0; cursor: pointer; border-radius: 50%; background: rgba(75, 58, 143, 0.22); transition: 0.4s var(--pl-ease); }
+.pl-hdots button.is-on { background: var(--pl-accent); width: 20px; border-radius: 999px; }
+.pl-hdots button:hover { background: rgba(75, 58, 143, 0.4); }
+
+@media (max-width: 1200px) {
+  .pl-hero__copy { max-width: 470px; }
+  .pl-hero__prod { width: min(44vw, 440px); right: 3%; }
+}
+@media (max-width: 900px) {
+  .pl-section.pl-hero { padding: 132px 0 var(--pl-sec-y); }
+  .pl-hero__copy { max-width: none; }
+  .pl-hero__prod { position: relative; right: auto; bottom: auto; width: min(88vw, 420px); margin: 20px auto 0; }
+  .pl-hero__overlay { background: linear-gradient(180deg, rgba(255, 255, 255, 0.76) 0%, rgba(255, 255, 255, 0.42) 38%, rgba(255, 255, 255, 0.08) 100%); }
+  .pl-badges { display: none; }
+  .pl-hstage { height: clamp(300px, 44svh, 430px); }
+  .pl-ptag { padding: 9px 12px 10px; border-radius: 14px; max-width: 58%; }
+  .pl-ptag__val strong { font-size: 20px; }
+}
+@media (min-width: 901px) { .pl-badgestrip { display: none; } }
+@media (max-width: 620px) { .pl-section.pl-hero { padding: 118px 0 var(--pl-sec-y); } .pl-hero__prod { width: min(92vw, 360px); } }
+@media (prefers-reduced-motion: reduce) {
+  .pl-hslide, .pl-hp, .pl-ptag { transition: none; }
+  .pl-hp, .pl-ptag { opacity: 1; transform: none; }
+}
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Purelane · Hero",
+  "tag": "section",
+  "class": "pl-section-hero",
+  "settings": [
+    { "type": "header", "content": "Copy" },
+    { "type": "textarea", "id": "heading", "label": "Heading", "default": "Clean\nThat", "info": "Each line breaks onto its own row." },
+    { "type": "text", "id": "accent", "label": "Accent word", "default": "Lasts" },
+    { "type": "textarea", "id": "lede", "label": "Lede", "default": "Homecare that works on the toughest grime, made from plants. Kind to your home, your family and the world outside it." },
+    { "type": "header", "content": "Buttons" },
+    { "type": "text", "id": "cta1_label", "label": "Primary button label", "default": "Shop now" },
+    { "type": "text", "id": "cta1_url", "label": "Primary button link", "default": "#shop", "info": "An on-page anchor (e.g. #shop) or any URL." },
+    { "type": "text", "id": "cta2_label", "label": "Secondary button label", "default": "See combos" },
+    { "type": "text", "id": "cta2_url", "label": "Secondary button link", "default": "#combos" },
+    { "type": "header", "content": "Carousel" },
+    { "type": "range", "id": "interval", "label": "Autoplay interval (ms)", "min": 2000, "max": 6000, "step": 200, "default": 3800 },
+    { "type": "header", "content": "Advanced" },
+    { "type": "text", "id": "anchor", "label": "Anchor ID", "info": "Optional. Leave blank for the top hero." }
+  ],
+  "blocks": [
+    {
+      "type": "badge",
+      "name": "Promise badge",
+      "limit": 4,
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "default": "leaf",
+          "options": [
+            { "value": "leaf", "label": "Leaf" },
+            { "value": "shield", "label": "Shield" },
+            { "value": "noharsh", "label": "No harsh chemicals" },
+            { "value": "check", "label": "Check" },
+            { "value": "recycle", "label": "Recycle" },
+            { "value": "truck", "label": "Truck" },
+            { "value": "globe", "label": "Globe" },
+            { "value": "star", "label": "Star" }
+          ]
+        },
+        { "type": "text", "id": "text", "label": "Text", "default": "Plant powered" }
+      ]
+    },
+    {
+      "type": "slide",
+      "name": "Carousel slide",
+      "limit": 5,
+      "settings": [
+        {
+          "type": "select",
+          "id": "art_a",
+          "label": "Bottle 1",
+          "default": "kbtl",
+          "options": [
+            { "value": "kbtl", "label": "Kitchen bottle" },
+            { "value": "tbtl", "label": "Tall spray bottle" },
+            { "value": "mbtl", "label": "Metal-care bottle" }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "art_b",
+          "label": "Bottle 2",
+          "default": "none",
+          "options": [
+            { "value": "none", "label": "None" },
+            { "value": "kbtl", "label": "Kitchen bottle" },
+            { "value": "tbtl", "label": "Tall spray bottle" },
+            { "value": "mbtl", "label": "Metal-care bottle" }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "art_c",
+          "label": "Bottle 3",
+          "default": "none",
+          "options": [
+            { "value": "none", "label": "None" },
+            { "value": "kbtl", "label": "Kitchen bottle" },
+            { "value": "tbtl", "label": "Tall spray bottle" },
+            { "value": "mbtl", "label": "Metal-care bottle" }
+          ]
+        },
+        { "type": "text", "id": "label", "label": "Tag label", "default": "Single bottle" },
+        { "type": "text", "id": "price", "label": "Price", "default": "₹200" },
+        { "type": "text", "id": "compare", "label": "Compare-at price", "default": "₹299" },
+        { "type": "text", "id": "save", "label": "Saving", "default": "33% off" }
+      ]
+    }
+  ],
+  "max_blocks": 9,
+  "presets": [
+    {
+      "name": "Purelane · Hero",
+      "blocks": [
+        { "type": "badge", "settings": { "icon": "leaf", "text": "Plant powered" } },
+        { "type": "badge", "settings": { "icon": "shield", "text": "Safe for kids & pets" } },
+        { "type": "badge", "settings": { "icon": "noharsh", "text": "Zero harsh chemicals" } },
+        { "type": "slide", "settings": { "art_a": "kbtl", "art_b": "none", "art_c": "none", "label": "Single bottle", "price": "₹200", "compare": "₹299", "save": "33% off" } },
+        { "type": "slide", "settings": { "art_a": "tbtl", "art_b": "kbtl", "art_c": "none", "label": "Any 2 products", "price": "₹349", "compare": "₹598", "save": "Save ₹249" } },
+        { "type": "slide", "settings": { "art_a": "tbtl", "art_b": "mbtl", "art_c": "kbtl", "label": "Any 3 products", "price": "₹499", "compare": "₹897", "save": "Save ₹398" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

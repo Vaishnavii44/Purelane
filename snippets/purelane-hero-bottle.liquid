@@ -1,0 +1,26 @@
+{%- comment -%}
+  Purelane hero bottle — one illustrative product bottle in a hero slide.
+  Params:
+    art    (kbtl | tbtl | mbtl)  which bottle illustration asset to use
+    pos    (a | b | c)           stack position
+    delay  (1 | 2 | 3)           reveal stagger
+  The art is decorative; the slide's price tag carries the accessible content.
+{%- endcomment -%}
+{%- liquid
+  case art
+    when 'kbtl'
+      assign ar = '0.3229'
+    when 'tbtl'
+      assign ar = '0.322'
+    when 'mbtl'
+      assign ar = '0.3416'
+    else
+      assign ar = '0.33'
+  endcase
+  assign src = 'purelane-art-' | append: art | append: '.svg' | asset_url
+-%}
+<span
+  class="pl-hp pl-hp--{{ pos }} pl-hp--d{{ delay }}"
+  style="aspect-ratio: {{ ar }}; background-image: url('{{ src }}');"
+  aria-hidden="true"
+></span>
