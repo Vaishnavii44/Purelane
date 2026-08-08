@@ -22,6 +22,7 @@
   {% if anchor != blank %}id="{{ anchor }}"{% endif %}
   class="pl-section pl-hero"
   data-pl-section="hero"
+  data-pl-scene="{{ section.settings.scene }}"
   data-interval="{{ section.settings.interval }}"
   {{ section.shopify_attributes }}
 >
@@ -135,7 +136,6 @@
   display: flex;
   align-items: flex-end;
   overflow: hidden;
-  background: linear-gradient(120deg, var(--pl-teal-1) 0%, var(--pl-teal-2) 55%, var(--pl-teal-ink) 100%);
 }
 .pl-hero__overlay {
   position: absolute;
@@ -305,6 +305,7 @@
     { "type": "header", "content": "Carousel" },
     { "type": "range", "id": "interval", "label": "Autoplay interval (ms)", "min": 2000, "max": 6000, "step": 200, "default": 3800 },
     { "type": "header", "content": "Advanced" },
+    { "type": "range", "id": "scene", "label": "Background depth", "min": 1, "max": 4, "step": 1, "default": 1, "info": "Water-background scene (1 = lightest, 4 = deepest)." },
     { "type": "text", "id": "anchor", "label": "Anchor ID", "info": "Optional. Leave blank for the top hero." }
   ],
   "blocks": [

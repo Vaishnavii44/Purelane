@@ -17,6 +17,7 @@
   id="{{ anchor }}"
   class="pl-section pl-reviews"
   data-pl-section="reviews"
+  data-pl-scene="{{ section.settings.scene }}"
   {{ section.shopify_attributes }}
 >
   <div class="pl-wrap">
@@ -133,6 +134,7 @@
       "info": "Higher is slower. Respects reduced-motion preferences."
     },
     { "type": "header", "content": "Advanced" },
+    { "type": "range", "id": "scene", "label": "Background depth", "min": 1, "max": 4, "step": 1, "default": 1, "info": "Water-background scene (1 = lightest, 4 = deepest)." },
     {
       "type": "text",
       "id": "anchor",

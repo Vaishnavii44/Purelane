@@ -92,9 +92,48 @@
     return el.querySelector ? el.querySelector('[data-pl-section]') : null;
   }
 
+  /* Scroll-driven scene crossfade for the fixed water background.
+   * Sections opt in with data-pl-scene="1..4"; the deepest section whose top
+   * has passed the viewport mid-line wins. */
+  function initScenes() {
+    var stage = document.getElementById('pl-scenes');
+    if (!stage) return;
+    var layers = [].slice.call(stage.querySelectorAll('.pl-scene'));
+    var current = 0;
+    var ticking = false;
+
+    function setScene(n) {
+      if (n === current) return;
+      current = n;
+      layers.forEach(function (s) { s.classList.toggle('is-on', s.className.indexOf('pl-scene--' + n) !== -1); });
+      stage.setAttribute('data-d', String(n));
+    }
+    function pick() {
+      ticking = false;
+      var y = window.scrollY || window.pageYOffset || 0;
+      var focus = y + (window.innerHeight || 0) * 0.5;
+      var n = 1;
+      var zones = document.querySelectorAll('[data-pl-scene]');
+      for (var i = 0; i < zones.length; i++) {
+        var z = zones[i];
+        var top = z.getBoundingClientRect().top + y;
+        if (top <= focus) n = parseInt(z.getAttribute('data-pl-scene'), 10) || n;
+      }
+      setScene(n);
+    }
+    function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(pick); } }
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    P._scenePick = pick;
+    pick();
+  }
+  P.refreshScenes = function () { if (P._scenePick) P._scenePick(); };
+
   function boot() {
     document.querySelectorAll('[data-pl-section]').forEach(initSection);
     reveal(document);
+    initScenes();
   }
 
   if (document.readyState === 'loading') {
@@ -108,6 +147,7 @@
     var root = rootWithin(e.target);
     if (root) initSection(root);
     else reveal(e.target);
+    if (P._scenePick) P._scenePick();
   });
   document.addEventListener('shopify:section:unload', function (e) {
     teardownSection(rootWithin(e.target));

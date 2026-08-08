@@ -13,6 +13,7 @@
   id="{{ anchor }}"
   class="pl-section pl-bundles"
   data-pl-section="bundles"
+  data-pl-scene="{{ section.settings.scene }}"
   {{ section.shopify_attributes }}
 >
   <div class="pl-wrap">
@@ -153,6 +154,7 @@
       "default": "Mix and match across kitchen, laundry, home and skin. One flat price, no code needed, free shipping either way."
     },
     { "type": "header", "content": "Advanced" },
+    { "type": "range", "id": "scene", "label": "Background depth", "min": 1, "max": 4, "step": 1, "default": 3, "info": "Water-background scene (1 = lightest, 4 = deepest)." },
     {
       "type": "text",
       "id": "anchor",
