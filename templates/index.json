@@ -6,92 +6,128 @@
         "badge_1": { "type": "badge", "settings": { "icon": "leaf", "text": "Plant powered" } },
         "badge_2": { "type": "badge", "settings": { "icon": "shield", "text": "Safe for kids & pets" } },
         "badge_3": { "type": "badge", "settings": { "icon": "noharsh", "text": "Zero harsh chemicals" } },
-        "slide_1": {
-          "type": "slide",
-          "settings": { "art_a": "kbtl", "art_b": "none", "art_c": "none", "label": "Single bottle", "price": "₹200", "compare": "₹299", "save": "33% off" }
-        },
-        "slide_2": {
-          "type": "slide",
-          "settings": { "art_a": "tbtl", "art_b": "kbtl", "art_c": "none", "label": "Any 2 products", "price": "₹349", "compare": "₹598", "save": "Save ₹249" }
-        },
-        "slide_3": {
-          "type": "slide",
-          "settings": { "art_a": "tbtl", "art_b": "mbtl", "art_c": "kbtl", "label": "Any 3 products", "price": "₹499", "compare": "₹897", "save": "Save ₹398" }
-        }
+        "slide_1": { "type": "slide", "settings": { "art_a": "kbtl", "art_b": "none", "art_c": "none", "label": "Single bottle", "price": "₹200", "compare": "₹299", "save": "33% off" } },
+        "slide_2": { "type": "slide", "settings": { "art_a": "tbtl", "art_b": "kbtl", "art_c": "none", "label": "Any 2 products", "price": "₹349", "compare": "₹598", "save": "Save ₹249" } },
+        "slide_3": { "type": "slide", "settings": { "art_a": "tbtl", "art_b": "mbtl", "art_c": "kbtl", "label": "Any 3 products", "price": "₹499", "compare": "₹897", "save": "Save ₹398" } }
       },
       "block_order": ["badge_1", "badge_2", "badge_3", "slide_1", "slide_2", "slide_3"],
-      "settings": {
-        "heading": "Clean\nThat",
-        "accent": "Lasts",
-        "lede": "Homecare that works on the toughest grime, made from plants. Kind to your home, your family and the world outside it.",
-        "cta1_label": "Shop now",
-        "cta1_url": "#shop",
-        "cta2_label": "See combos",
-        "cta2_url": "#combos",
-        "interval": 3800
-      }
+      "settings": { "heading": "Clean\nThat", "accent": "Lasts", "lede": "Homecare that works on the toughest grime, made from plants. Kind to your home, your family and the world outside it.", "cta1_label": "Shop now", "cta1_url": "#shop", "cta2_label": "See combos", "cta2_url": "#combos", "interval": 3800, "scene": 1 }
     },
-    "shop": {
-      "type": "purelane-product-grid",
-      "settings": {
-        "kicker": "Bestsellers",
-        "heading": "Loved by 30,000 homes",
-        "collection": "bestsellers",
-        "count": 8,
-        "columns": "4",
-        "show_rating": true,
-        "anchor": "shop"
-      }
+    "reviews": {
+      "type": "purelane-reviews",
+      "settings": { "kicker": "That's what they said", "agg_rating": "4.8", "agg_text": "from 8,000+ reviews", "loved_text": "Loved by 12 lakh+ homes", "count": 12, "speed": 52, "anchor": "reviews", "scene": 1 }
+    },
+    "ingredients": {
+      "type": "purelane-ingredients",
+      "blocks": {
+        "i1": { "type": "ingredient", "settings": { "art": "coconut", "title": "Coconut", "text": "Plant-derived cleansers that lift grease" } },
+        "i2": { "type": "ingredient", "settings": { "art": "orange", "title": "Orange peel", "text": "Natural degreaser and fresh citrus lift" } },
+        "i3": { "type": "ingredient", "settings": { "art": "soapnut", "title": "Soap nut", "text": "A traditional plant foaming agent" } },
+        "i4": { "type": "ingredient", "settings": { "art": "neem", "title": "Neem", "text": "Time-tested antibacterial from the tree" } },
+        "i5": { "type": "ingredient", "settings": { "art": "lemongrass", "title": "Lemongrass", "text": "Clean fragrance with nothing synthetic" } }
+      },
+      "block_order": ["i1", "i2", "i3", "i4", "i5"],
+      "settings": { "heading": "Sourced from nature", "anchor": "ingredients", "scene": 2 }
+    },
+    "how": {
+      "type": "purelane-pillars",
+      "blocks": {
+        "p1": { "type": "pillar", "settings": { "icon": "foam", "title": "Less scrubbing", "text": "A foaming formulation. The foam clings to grease and lifts it, so you wipe instead of scrub.", "cta_label": "Learn more", "cta_url": "#shop" } },
+        "p2": { "type": "pillar", "settings": { "icon": "shield", "title": "Clean ingredients", "text": "No sulphates, no chlorine, no synthetic fragrance. Nothing on the label you would not want near your food.", "cta_label": "Learn more", "cta_url": "#ingredients" } },
+        "p3": { "type": "pillar", "settings": { "icon": "heart", "title": "Safe around everyone", "text": "Gentle on hands, safe around kids and pets, and it leaves no toxic residue on the surfaces you touch every day.", "cta_label": "Learn more", "cta_url": "#proof" } }
+      },
+      "block_order": ["p1", "p2", "p3"],
+      "settings": { "anchor": "how", "scene": 2 }
+    },
+    "proof": {
+      "type": "purelane-proof",
+      "blocks": {
+        "s1": { "type": "slide", "settings": { "art": "kitchen", "name": "Kitchen cleaner", "note": "Foam lifts grease, no scrubbing" } },
+        "s2": { "type": "slide", "settings": { "art": "tap", "name": "Tap & limescale", "note": "Melts hard water stains" } },
+        "s3": { "type": "slide", "settings": { "art": "laundry", "name": "Laundry detergent", "note": "Tough on odour, soft on fabric" } },
+        "s4": { "type": "slide", "settings": { "art": "toilet", "name": "Toilet cleaner", "note": "Kills 99.9% of germs" } },
+        "s5": { "type": "slide", "settings": { "art": "floor", "name": "Floor cleaner", "note": "Neem powered, pet safe" } },
+        "s6": { "type": "slide", "settings": { "art": "dish", "name": "Dishwash gel", "note": "Cuts grease, kind to hands" } },
+        "t1": { "type": "stat", "settings": { "value": "99.9%", "title": "Germ kill", "text": "Tested against germs and bacteria" } },
+        "t2": { "type": "stat", "settings": { "value": "0%", "title": "Sulphates", "text": "No SLS, chlorine or parabens" } },
+        "t3": { "type": "stat", "settings": { "value": "100%", "title": "Plant based", "text": "Cleansers derived from plants" } },
+        "t4": { "type": "stat", "settings": { "value": "4.8", "title": "Rated", "text": "Across 8,000+ verified reviews" } }
+      },
+      "block_order": ["s1", "s2", "s3", "s4", "s5", "s6", "t1", "t2", "t3", "t4"],
+      "settings": { "kicker": "Why it works", "heading": "Tough on grime.\nGentle on everything else.", "body": "Every formula is built on plant-derived cleansers and essential oils. It behaves exactly like the cleaner you are used to, minus the things you never signed up for.", "cta_label": "See the ingredient list", "cta_url": "#ingredients", "interval": 2900, "anchor": "proof", "scene": 3 }
     },
     "combos": {
       "type": "purelane-combos",
-      "settings": {
-        "kicker": "Pre-built to save you money",
-        "heading": "Best selling combos",
-        "subhead": "Swipe through the boxes people order most. Each one is already priced below buying the same products on their own.",
-        "collection": "combos",
-        "count": 6,
-        "swipe_hint": "Swipe for more combos",
-        "note": "Tapping \"Shop bundle\" opens the product with these items included. You can still swap anything before you pay.",
-        "anchor": "combos"
-      }
+      "settings": { "kicker": "Pre-built to save you money", "heading": "Best selling combos", "subhead": "Swipe through the boxes people order most. Each one is already priced below buying the same products on their own.", "collection": "combos", "count": 6, "swipe_hint": "Swipe for more combos", "note": "Tapping \"Shop bundle\" opens the product with these items included. You can still swap anything before you pay.", "anchor": "combos", "scene": 3 }
     },
     "bundles": {
       "type": "purelane-bundles",
       "blocks": {
-        "tier_1": {
-          "type": "tier",
-          "settings": { "product": "starter-box-any-2", "tag": "Starter", "highlight": false, "bullets": "Pick any two products\nFree shipping across India", "cta_label": "Build this box" }
-        },
-        "tier_2": {
-          "type": "tier",
-          "settings": { "product": "popular-box-any-3", "tag": "Most popular", "highlight": true, "bullets": "Pick any three products\nCovers kitchen and laundry\nFree shipping across India", "cta_label": "Build this box" }
-        },
-        "tier_3": {
-          "type": "tier",
-          "settings": { "product": "whole-home-box-any-5", "tag": "Whole home", "highlight": false, "bullets": "Pick any five products\nEvery room in one order\nFree shipping across India", "cta_label": "Build this box" }
-        }
+        "tier_1": { "type": "tier", "settings": { "product": "starter-box-any-2", "tag": "Starter", "highlight": false, "bullets": "Pick any two products\nFree shipping across India", "cta_label": "Build this box" } },
+        "tier_2": { "type": "tier", "settings": { "product": "popular-box-any-3", "tag": "Most popular", "highlight": true, "bullets": "Pick any three products\nCovers kitchen and laundry\nFree shipping across India", "cta_label": "Build this box" } },
+        "tier_3": { "type": "tier", "settings": { "product": "whole-home-box-any-5", "tag": "Whole home", "highlight": false, "bullets": "Pick any five products\nEvery room in one order\nFree shipping across India", "cta_label": "Build this box" } }
       },
       "block_order": ["tier_1", "tier_2", "tier_3"],
-      "settings": {
-        "kicker": "Build your bundle",
-        "heading": "One box. Every room.",
-        "subhead": "Mix and match across kitchen, laundry, home and skin. One flat price, no code needed, free shipping either way.",
-        "anchor": "bundles"
-      }
+      "settings": { "kicker": "Build your bundle", "heading": "One box. Every room.", "subhead": "Mix and match across kitchen, laundry, home and skin. One flat price, no code needed, free shipping either way.", "anchor": "bundles", "scene": 3 }
     },
-    "reviews": {
-      "type": "purelane-reviews",
-      "settings": {
-        "kicker": "That's what they said",
-        "agg_rating": "4.8",
-        "agg_text": "from 8,000+ reviews",
-        "loved_text": "Loved by 12 lakh+ homes",
-        "count": 12,
-        "speed": 52,
-        "anchor": "reviews"
-      }
+    "shop": {
+      "type": "purelane-product-grid",
+      "settings": { "kicker": "Bestsellers", "heading": "Loved by 30,000 homes", "collection": "bestsellers", "count": 8, "columns": "4", "show_rating": true, "anchor": "shop", "scene": 3 }
+    },
+    "range": {
+      "type": "purelane-range",
+      "blocks": {
+        "b1": { "type": "bottle", "settings": { "art": "floor", "alt": "Herbal floor cleaner" } },
+        "b2": { "type": "bottle", "settings": { "art": "tap", "alt": "Tap & limescale remover" } },
+        "b3": { "type": "bottle", "settings": { "art": "kitchen", "alt": "Foaming kitchen cleaner" } },
+        "b4": { "type": "bottle", "settings": { "art": "toilet", "alt": "Non-toxic toilet cleaner" } },
+        "b5": { "type": "bottle", "settings": { "art": "laundry", "alt": "Natural laundry detergent" } },
+        "b6": { "type": "bottle", "settings": { "art": "dish", "alt": "Organic dishwash gel" } },
+        "b7": { "type": "bottle", "settings": { "art": "metal", "alt": "Copper & brass cleaner" } },
+        "b8": { "type": "bottle", "settings": { "art": "wm", "alt": "Washing machine tablets" } },
+        "b9": { "type": "bottle", "settings": { "art": "handwash", "alt": "Gentle liquid handwash" } },
+        "b10": { "type": "bottle", "settings": { "art": "eraser", "alt": "Magic eraser" } }
+      },
+      "block_order": ["b1", "b2", "b3", "b4", "b5", "b6", "b7", "b8", "b9", "b10"],
+      "settings": { "kicker": "The full range", "heading": "Every room, one shelf", "subhead": "Floors, taps, kitchen, laundry, bathroom and hands. Fourteen plant-based formulas that replace every harsh bottle under your sink.", "hint": "Swipe to see the full shelf", "anchor": "range", "scene": 3 }
+    },
+    "whybundles": {
+      "type": "purelane-why-bundles",
+      "blocks": {
+        "w1": { "type": "benefit", "settings": { "icon": "rupee", "title": "Save up to 45%", "text": "Versus buying the same products separately" } },
+        "w2": { "type": "benefit", "settings": { "icon": "checkbox", "title": "One flat price", "text": "No calculators, no comparing carts" } },
+        "w3": { "type": "benefit", "settings": { "icon": "star", "title": "Curated by experts", "text": "Products picked to work well together" } },
+        "w4": { "type": "benefit", "settings": { "icon": "truck", "title": "Free shipping always", "text": "Included on every bundle, all India" } }
+      },
+      "block_order": ["w1", "w2", "w3", "w4"],
+      "settings": { "kicker": "The smarter way to shop", "heading": "Why bundles beat buying single", "anchor": "whybundles", "scene": 4 }
+    },
+    "categories": {
+      "type": "purelane-categories",
+      "blocks": {
+        "c1": { "type": "category", "settings": { "art": "kitchen", "title": "Kitchen bundle", "text": "Grease, dishes & more", "link": "#combos" } },
+        "c2": { "type": "category", "settings": { "art": "toilet", "title": "Bathroom bundle", "text": "Deep clean & disinfect", "link": "#combos" } },
+        "c3": { "type": "category", "settings": { "art": "laundry", "title": "Laundry bundle", "text": "Softer, fresher wash", "link": "#combos" } },
+        "c4": { "type": "category", "settings": { "art": "tap", "title": "Hard water bundle", "text": "Melt away limescale", "link": "#combos" } }
+      },
+      "block_order": ["c1", "c2", "c3", "c4"],
+      "settings": { "kicker": "Bundle categories", "heading": "Find the right bundle for you", "anchor": "categories", "scene": 4 }
+    },
+    "trust": {
+      "type": "purelane-trust",
+      "blocks": {
+        "tr1": { "type": "promise", "settings": { "icon": "leaf", "text": "Plant derived\nformulas" } },
+        "tr2": { "type": "promise", "settings": { "icon": "recycle", "text": "Recyclable\npackaging" } },
+        "tr3": { "type": "promise", "settings": { "icon": "heart", "text": "Safe for\nkids & pets" } },
+        "tr4": { "type": "promise", "settings": { "icon": "globe", "text": "Made in\nIndia" } }
+      },
+      "block_order": ["tr1", "tr2", "tr3", "tr4"],
+      "settings": { "scene": 4 }
+    },
+    "signup": {
+      "type": "purelane-signup",
+      "settings": { "kicker": "Join the Purelane Club", "heading": "Get ₹100 off your first bundle", "subhead": "Plus first access to new launches and restocks.", "placeholder": "your@email.com", "cta": "Get my ₹100 off", "scene": 4 }
     }
   },
-  "order": ["hero", "shop", "combos", "bundles", "reviews"]
+  "order": ["hero", "reviews", "ingredients", "how", "proof", "combos", "bundles", "shop", "range", "whybundles", "categories", "trust", "signup"]
 }

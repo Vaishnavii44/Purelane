@@ -1,0 +1,2 @@
+{%- comment -%} Renders a Purelane product illustration. Params: art, alt, class. {%- endcomment -%}
+<img class="pl-pimg {{ class }}" src="{{ 'purelane-art-' | append: art | append: '.svg' | asset_url }}" alt="{{ alt | escape }}" width="200" height="460" loading="lazy" decoding="async">

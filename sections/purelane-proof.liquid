@@ -1,0 +1,145 @@
+{%- comment -%}
+  Purelane · Proof ("Why it works"). Copy + auto-rotating product rotator + a
+  stats strip. Rotator slides and stats are editor blocks.
+{%- endcomment -%}
+<script src="{{ 'purelane-rotator.js' | asset_url }}" defer="defer"></script>
+<section
+  {% if section.settings.anchor != blank %}id="{{ section.settings.anchor | handle }}"{% endif %}
+  class="pl-section pl-proof-sec"
+  data-pl-section="proof"
+  data-pl-scene="{{ section.settings.scene }}"
+  {{ section.shopify_attributes }}
+>
+  {%- assign slides = section.blocks | where: 'type', 'slide' -%}
+  {%- assign stats = section.blocks | where: 'type', 'stat' -%}
+  <div class="pl-wrap">
+    <div class="pl-glass pl-sec-pad pl-rv">
+      <div class="pl-proof">
+        <div class="pl-proof-l">
+          {%- if section.settings.kicker != blank -%}<span class="pl-kicker">{{ section.settings.kicker }}</span>{%- endif -%}
+          <h2 class="pl-d2">{{ section.settings.heading | escape | newline_to_br }}</h2>
+          {%- if section.settings.body != blank -%}<p class="pl-body-s">{{ section.settings.body }}</p>{%- endif -%}
+          {%- if section.settings.cta_label != blank -%}
+            <a class="pl-btn pl-btn-primary" href="{{ section.settings.cta_url | default: '#ingredients' }}">
+              {{ section.settings.cta_label }}{%- render 'purelane-icon', icon: 'arrow', stroke_width: '2.2' -%}
+            </a>
+          {%- endif -%}
+        </div>
+
+        {%- if slides.size > 0 -%}
+          <div class="pl-glass-2 pl-rot" role="group" aria-label="Product highlights" data-interval="{{ section.settings.interval }}">
+            <div class="pl-frame">
+              {%- for block in slides -%}
+                <img
+                  class="pl-pimg{% if forloop.first %} is-on{% endif %}"
+                  src="{{ 'purelane-art-' | append: block.settings.art | append: '.svg' | asset_url }}"
+                  alt=""
+                  aria-hidden="true"
+                  width="200"
+                  height="460"
+                  loading="lazy"
+                  decoding="async"
+                  data-name="{{ block.settings.name | escape }}"
+                  data-note="{{ block.settings.note | escape }}"
+                  {{ block.shopify_attributes }}
+                >
+              {%- endfor -%}
+            </div>
+            {%- assign first_slide = slides | first -%}
+            <div class="pl-cap" aria-live="polite">
+              <b>{{ first_slide.settings.name }}</b>
+              <span>{{ first_slide.settings.note }}</span>
+            </div>
+            <div class="pl-dots">
+              {%- for block in slides -%}
+                <button type="button" class="{% if forloop.first %}is-on{% endif %}"{% if forloop.first %} aria-current="true"{% endif %} aria-label="Show {{ block.settings.name | escape }}"></button>
+              {%- endfor -%}
+            </div>
+          </div>
+        {%- endif -%}
+
+        {%- if stats.size > 0 -%}
+          <div class="pl-glass-2 pl-stats pl-proof-stats">
+            {%- for block in stats -%}
+              <div class="pl-stat" {{ block.shopify_attributes }}>
+                <div class="pl-ring">{{ block.settings.value }}</div>
+                <h5>{{ block.settings.title }}</h5>
+                <p>{{ block.settings.text }}</p>
+              </div>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Purelane · Proof",
+  "tag": "section",
+  "class": "pl-section-proof",
+  "settings": [
+    { "type": "text", "id": "kicker", "label": "Kicker", "default": "Why it works" },
+    { "type": "textarea", "id": "heading", "label": "Heading", "default": "Tough on grime.\nGentle on everything else." },
+    { "type": "textarea", "id": "body", "label": "Body", "default": "Every formula is built on plant-derived cleansers and essential oils. It behaves exactly like the cleaner you are used to, minus the things you never signed up for." },
+    { "type": "text", "id": "cta_label", "label": "Button label", "default": "See the ingredient list" },
+    { "type": "text", "id": "cta_url", "label": "Button link", "default": "#ingredients" },
+    { "type": "range", "id": "interval", "label": "Rotator interval (ms)", "min": 1500, "max": 5000, "step": 100, "default": 2900 },
+    { "type": "range", "id": "scene", "label": "Background depth", "min": 1, "max": 4, "step": 1, "default": 3 },
+    { "type": "text", "id": "anchor", "label": "Anchor ID", "default": "proof" }
+  ],
+  "blocks": [
+    {
+      "type": "slide",
+      "name": "Rotator slide",
+      "settings": [
+        {
+          "type": "select",
+          "id": "art",
+          "label": "Product art",
+          "default": "kitchen",
+          "options": [
+            { "value": "kitchen", "label": "Kitchen" },
+            { "value": "tap", "label": "Tap" },
+            { "value": "laundry", "label": "Laundry" },
+            { "value": "toilet", "label": "Toilet" },
+            { "value": "floor", "label": "Floor" },
+            { "value": "dish", "label": "Dish" },
+            { "value": "metal", "label": "Metal" },
+            { "value": "handwash", "label": "Handwash" }
+          ]
+        },
+        { "type": "text", "id": "name", "label": "Name", "default": "Kitchen cleaner" },
+        { "type": "text", "id": "note", "label": "Note", "default": "Foam lifts grease, no scrubbing" }
+      ]
+    },
+    {
+      "type": "stat",
+      "name": "Stat",
+      "settings": [
+        { "type": "text", "id": "value", "label": "Value", "default": "99.9%" },
+        { "type": "text", "id": "title", "label": "Title", "default": "Germ kill" },
+        { "type": "text", "id": "text", "label": "Text", "default": "Tested against germs and bacteria" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Purelane · Proof",
+      "blocks": [
+        { "type": "slide", "settings": { "art": "kitchen", "name": "Kitchen cleaner", "note": "Foam lifts grease, no scrubbing" } },
+        { "type": "slide", "settings": { "art": "tap", "name": "Tap & limescale", "note": "Melts hard water stains" } },
+        { "type": "slide", "settings": { "art": "laundry", "name": "Laundry detergent", "note": "Tough on odour, soft on fabric" } },
+        { "type": "slide", "settings": { "art": "toilet", "name": "Toilet cleaner", "note": "Kills 99.9% of germs" } },
+        { "type": "slide", "settings": { "art": "floor", "name": "Floor cleaner", "note": "Neem powered, pet safe" } },
+        { "type": "slide", "settings": { "art": "dish", "name": "Dishwash gel", "note": "Cuts grease, kind to hands" } },
+        { "type": "stat", "settings": { "value": "99.9%", "title": "Germ kill", "text": "Tested against germs and bacteria" } },
+        { "type": "stat", "settings": { "value": "0%", "title": "Sulphates", "text": "No SLS, chlorine or parabens" } },
+        { "type": "stat", "settings": { "value": "100%", "title": "Plant based", "text": "Cleansers derived from plants" } },
+        { "type": "stat", "settings": { "value": "4.8", "title": "Rated", "text": "Across 8,000+ verified reviews" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

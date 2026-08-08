@@ -1,0 +1,50 @@
+{%- comment -%}
+  Purelane · Newsletter signup ("Join the Purelane Club"). Uses Shopify's
+  customer form so real subscribers are captured.
+{%- endcomment -%}
+<section
+  class="pl-section pl-signup-sec"
+  data-pl-section="signup"
+  data-pl-scene="{{ section.settings.scene }}"
+  {{ section.shopify_attributes }}
+>
+  <div class="pl-wrap">
+    <div class="pl-glass pl-signup pl-rv">
+      {%- render 'purelane-section-head', kicker: section.settings.kicker, heading: section.settings.heading, subhead: section.settings.subhead, rule: false -%}
+      {%- form 'customer' -%}
+        <input type="hidden" name="contact[tags]" value="newsletter">
+        {%- if form.posted_successfully? -%}
+          <p class="pl-signup__ok" role="status">{{ section.settings.success | default: 'Thanks — check your inbox for your code.' }}</p>
+        {%- else -%}
+          <input
+            type="email"
+            name="contact[email]"
+            aria-label="Email address"
+            placeholder="{{ section.settings.placeholder }}"
+            autocomplete="email"
+            required
+          >
+          <button class="pl-btn pl-btn-primary" type="submit">{{ section.settings.cta }}</button>
+        {%- endif -%}
+      {%- endform -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Purelane · Signup",
+  "tag": "section",
+  "class": "pl-section-signup",
+  "settings": [
+    { "type": "text", "id": "kicker", "label": "Kicker", "default": "Join the Purelane Club" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Get ₹100 off your first bundle" },
+    { "type": "textarea", "id": "subhead", "label": "Subheading", "default": "Plus first access to new launches and restocks." },
+    { "type": "text", "id": "placeholder", "label": "Input placeholder", "default": "your@email.com" },
+    { "type": "text", "id": "cta", "label": "Button label", "default": "Get my ₹100 off" },
+    { "type": "text", "id": "success", "label": "Success message", "default": "Thanks — check your inbox for your code." },
+    { "type": "range", "id": "scene", "label": "Background depth", "min": 1, "max": 4, "step": 1, "default": 4 }
+  ],
+  "presets": [{ "name": "Purelane · Signup" }]
+}
+{% endschema %}

@@ -1,0 +1,66 @@
+{%- comment -%}
+  Purelane · Trust bar. Block per promise.
+{%- endcomment -%}
+<section
+  class="pl-section pl-trustbar"
+  data-pl-section="trust"
+  data-pl-scene="{{ section.settings.scene }}"
+  {{ section.shopify_attributes }}
+>
+  <div class="pl-wrap">
+    <div class="pl-glass pl-trust pl-rv">
+      {%- for block in section.blocks -%}
+        <div class="pl-trust-i" {{ block.shopify_attributes }}>
+          {%- render 'purelane-icon', icon: block.settings.icon -%}
+          <span>{{ block.settings.text | newline_to_br }}</span>
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Purelane · Trust bar",
+  "tag": "section",
+  "class": "pl-section-trust",
+  "settings": [
+    { "type": "range", "id": "scene", "label": "Background depth", "min": 1, "max": 4, "step": 1, "default": 4 }
+  ],
+  "blocks": [
+    {
+      "type": "promise",
+      "name": "Promise",
+      "limit": 4,
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "default": "leaf",
+          "options": [
+            { "value": "leaf", "label": "Leaf" },
+            { "value": "recycle", "label": "Box" },
+            { "value": "heart", "label": "Heart" },
+            { "value": "globe", "label": "Globe" },
+            { "value": "shield", "label": "Shield" }
+          ]
+        },
+        { "type": "textarea", "id": "text", "label": "Text", "default": "Plant derived\nformulas" }
+      ]
+    }
+  ],
+  "max_blocks": 4,
+  "presets": [
+    {
+      "name": "Purelane · Trust bar",
+      "blocks": [
+        { "type": "promise", "settings": { "icon": "leaf", "text": "Plant derived\nformulas" } },
+        { "type": "promise", "settings": { "icon": "recycle", "text": "Recyclable\npackaging" } },
+        { "type": "promise", "settings": { "icon": "heart", "text": "Safe for\nkids & pets" } },
+        { "type": "promise", "settings": { "icon": "globe", "text": "Made in\nIndia" } }
+      ]
+    }
+  ]
+}
+{% endschema %}
