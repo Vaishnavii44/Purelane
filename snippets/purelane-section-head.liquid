@@ -1,0 +1,28 @@
+{%- comment -%}
+  Purelane section header (kicker + heading + leaf rule + optional subhead).
+  Reused by shop, combos, bundles and reviews sections.
+  Params:
+    kicker   (optional)  small uppercase eyebrow
+    heading  (optional)  h2 display heading
+    subhead  (optional)  supporting lede paragraph
+    rule     (optional)  show the leaf divider (default true)
+    align    (optional)  'center' (default) or 'left'
+{%- endcomment -%}
+{%- liquid
+  assign show_rule = rule
+  if show_rule == nil
+    assign show_rule = true
+  endif
+  assign head_class = 'pl-panel-head'
+  if align == 'left'
+    assign head_class = 'pl-panel-head pl-panel-head--left'
+  endif
+-%}
+<div class="{{ head_class }} pl-rv">
+  {%- if kicker != blank -%}<span class="pl-kicker">{{ kicker }}</span>{%- endif -%}
+  {%- if heading != blank -%}<h2 class="pl-d2">{{ heading }}</h2>{%- endif -%}
+  {%- if show_rule -%}
+    <div class="pl-rule" aria-hidden="true"><i></i>{%- render 'purelane-icon', icon: 'leaf', stroke_width: '1.6' -%}<i></i></div>
+  {%- endif -%}
+  {%- if subhead != blank -%}<p class="pl-lede">{{ subhead }}</p>{%- endif -%}
+</div>

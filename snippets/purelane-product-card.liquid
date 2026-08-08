@@ -3,9 +3,13 @@
   Params:
     product      (required)
     show_rating  (optional, default true)
-    sizes        (optional)
+    sizes        (optional)  media sizes attribute
+    delay        (optional)  reveal stagger 0-3 (adds .pl-rv-d1..d3)
+    uid          (optional)  unique suffix for the add-to-cart form id
   Badge comes from custom.badge metafield, else a known product tag
-  (Best seller / Top rated / New). Add-to-cart posts to /cart/add; sold-out disables.
+  (Best seller / Top rated / New). Add-to-cart uses Dawn's <product-form>
+  (AJAX -> cart drawer); sold-out renders a disabled button. Degrades to a
+  normal POST /cart/add when product-form.js is absent.
 {%- endcomment -%}
 {%- liquid
   assign show_rate = show_rating
@@ -23,8 +27,21 @@
       endif
     endfor
   endif
+
+  assign rv_class = 'pl-rv'
+  assign rv_delay = delay | default: 0
+  case rv_delay
+    when 1
+      assign rv_class = 'pl-rv pl-rv-d1'
+    when 2
+      assign rv_class = 'pl-rv pl-rv-d2'
+    when 3
+      assign rv_class = 'pl-rv pl-rv-d3'
+  endcase
+
+  assign form_uid = uid | default: product.id
 -%}
-<article class="pl-glass pl-card pl-rv">
+<article class="pl-glass pl-card {{ rv_class }}">
   <div class="pl-card__shot">
     {%- if badge_text != blank -%}
       <span class="pl-card__pill">{%- render 'purelane-badge', text: badge_text, type: 'pill' -%}</span>
@@ -39,10 +56,25 @@
     {%- render 'purelane-price', price: product.price, compare_at: product.compare_at_price, discount: 'percent' -%}
   </div>
   {%- if product.available -%}
-    {%- form 'product', product, id: 'pl-add-', class: 'pl-card__form' -%}
-      <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
-      <button type="submit" name="add" class="pl-btn pl-btn-ghost pl-btn-sm">Add to cart</button>
-    {%- endform -%}
+    {%- capture form_id -%}pl-add-{{ form_uid }}-{{ product.id }}{%- endcapture -%}
+    <product-form class="pl-card__form" data-hide-errors="true">
+      {%- form 'product', product, id: form_id, class: 'pl-card__pform', novalidate: 'novalidate', data-type: 'add-to-cart-form' -%}
+        <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+        <button
+          type="submit"
+          name="add"
+          class="pl-btn pl-btn-ghost pl-btn-sm"
+          aria-label="Add {{ product.title | escape }} to cart"
+        >
+          <span>Add to cart</span>
+          <div class="loading__spinner hidden">
+            <svg aria-hidden="true" focusable="false" class="spinner" viewBox="0 0 66 66" xmlns="http://www.w3.org/2000/svg">
+              <circle class="path" fill="none" stroke-width="6" cx="33" cy="33" r="30"></circle>
+            </svg>
+          </div>
+        </button>
+      {%- endform -%}
+    </product-form>
   {%- else -%}
     <button type="button" class="pl-btn pl-btn-ghost pl-btn-sm" disabled aria-disabled="true">Sold out</button>
   {%- endif -%}

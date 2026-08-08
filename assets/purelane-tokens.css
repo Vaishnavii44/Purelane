@@ -47,6 +47,7 @@
   letter-spacing: normal;
   -webkit-font-smoothing: antialiased;
   position: relative;
+  padding-block: var(--pl-sec-y);
 }
 .pl-section *,
 .pl-section *::before,
@@ -89,6 +90,9 @@
 .pl-rule svg { width: 16px; height: 16px; color: var(--pl-accent); flex: 0 0 auto; }
 .pl-panel-head .pl-rule { margin: 0 auto; justify-content: center; max-width: 240px; }
 .pl-panel-head .pl-rule i:first-child { background: linear-gradient(90deg, transparent, rgba(75, 58, 143, 0.34)); }
+.pl-panel-head--left { text-align: left; }
+.pl-panel-head--left .pl-rule { margin: 0; justify-content: flex-start; max-width: 240px; }
+.pl-panel-head--left .pl-rule i:first-child { background: linear-gradient(90deg, rgba(75, 58, 143, 0.34), transparent); }
 
 /* ---- glass surfaces ---- */
 .pl-glass {

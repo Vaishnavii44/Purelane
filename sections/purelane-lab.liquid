@@ -2,6 +2,7 @@
   Purelane component lab — renders the shared product + combo cards for QA.
   Add via the theme editor, or visit a page using the `page.pl-lab` template.
 {%- endcomment -%}
+<script src="{{ 'product-form.js' | asset_url }}" defer="defer"></script>
 {%- liquid
   assign shop_col = section.settings.shop_collection
   if shop_col == blank
@@ -22,7 +23,8 @@
 
     <div class="pl-lab-grid">
       {%- for product in shop_col.products limit: 8 -%}
-        {%- render 'purelane-product-card', product: product -%}
+        {%- assign d = forloop.index0 | modulo: 4 -%}
+        {%- render 'purelane-product-card', product: product, delay: d, uid: section.id -%}
       {%- else -%}
         <p class="pl-body-s">No products found — run <code>node --env-file=.env setup/seed.mjs</code>.</p>
       {%- endfor -%}

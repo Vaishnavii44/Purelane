@@ -1,0 +1,116 @@
+{%- comment -%}
+  Purelane · Shop product grid  (storefront anchor #shop)
+  ---------------------------------------------------------------------------
+  Renders a collection as glass product cards with AJAX add-to-cart wired to
+  Dawn's cart drawer/notification through <product-form>. Everything a merchant
+  needs is exposed in the theme editor: collection, product count, columns,
+  header copy and the ratings toggle. Degrades gracefully (full-page /cart/add)
+  if scripts are blocked, and re-reveals correctly on theme-editor reloads via
+  data-pl-section.
+{%- endcomment -%}
+<script src="{{ 'product-form.js' | asset_url }}" defer="defer"></script>
+
+{%- liquid
+  assign coll = section.settings.collection
+  assign limit = section.settings.count
+  assign cols = section.settings.columns
+  assign anchor = section.settings.anchor | default: 'shop' | handle
+-%}
+<section
+  id="{{ anchor }}"
+  class="pl-section pl-shop"
+  data-pl-section="grid"
+  {{ section.shopify_attributes }}
+>
+  <div class="pl-wrap">
+    {%- render 'purelane-section-head',
+      kicker: section.settings.kicker,
+      heading: section.settings.heading,
+      subhead: section.settings.subhead
+    -%}
+
+    {%- if coll != blank and coll.products_count > 0 -%}
+      <div class="pl-shop__grid" style="--pl-cols: {{ cols }};">
+        {%- for product in coll.products limit: limit -%}
+          {%- assign d = forloop.index0 | modulo: 4 -%}
+          {%- render 'purelane-product-card',
+            product: product,
+            show_rating: section.settings.show_rating,
+            delay: d,
+            uid: section.id
+          -%}
+        {%- endfor -%}
+      </div>
+    {%- else -%}
+      <p class="pl-shop__empty pl-rv">
+        {%- if coll == blank -%}
+          Select a collection in the theme editor to populate the shop grid.
+        {%- else -%}
+          This collection has no products yet.
+        {%- endif -%}
+      </p>
+    {%- endif -%}
+  </div>
+</section>
+
+{% stylesheet %}
+.pl-shop__grid {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(2, 1fr);
+}
+@media (min-width: 860px) {
+  .pl-shop__grid { grid-template-columns: repeat(var(--pl-cols, 4), 1fr); }
+}
+.pl-shop__empty {
+  text-align: center;
+  color: var(--pl-paper-2);
+  margin: 0;
+}
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Purelane · Shop grid",
+  "tag": "section",
+  "class": "pl-section-shop",
+  "settings": [
+    { "type": "header", "content": "Header" },
+    { "type": "text", "id": "kicker", "label": "Kicker", "default": "Bestsellers" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Loved by 30,000 homes" },
+    { "type": "textarea", "id": "subhead", "label": "Subheading (optional)" },
+    { "type": "header", "content": "Products" },
+    { "type": "collection", "id": "collection", "label": "Collection" },
+    {
+      "type": "range",
+      "id": "count",
+      "label": "Products to show",
+      "min": 2,
+      "max": 12,
+      "step": 1,
+      "default": 8
+    },
+    {
+      "type": "select",
+      "id": "columns",
+      "label": "Columns (desktop)",
+      "options": [
+        { "value": "2", "label": "2" },
+        { "value": "3", "label": "3" },
+        { "value": "4", "label": "4" }
+      ],
+      "default": "4"
+    },
+    { "type": "checkbox", "id": "show_rating", "label": "Show ratings", "default": true },
+    { "type": "header", "content": "Advanced" },
+    {
+      "type": "text",
+      "id": "anchor",
+      "label": "Anchor ID",
+      "default": "shop",
+      "info": "Used for on-page navigation links such as #shop."
+    }
+  ],
+  "presets": [{ "name": "Purelane · Shop grid" }]
+}
+{% endschema %}
