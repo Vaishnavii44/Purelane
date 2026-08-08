@@ -1,0 +1,25 @@
+{%- comment -%}
+  Purelane review card — one entry in the reviews marquee.
+  Param: review (a `review` metaobject entry with rating/title/body/author/product/verified).
+{%- endcomment -%}
+{%- liquid
+  assign r = review
+  assign rate = r.rating.value | default: 5
+  if rate > 5
+    assign rate = 5
+  endif
+  assign prod = r.product.value
+-%}
+<article class="pl-glass-2 pl-rcard">
+  <div class="pl-rcard__st" aria-hidden="true">
+    {%- for i in (1..rate) -%}&#9733;{%- endfor -%}
+  </div>
+  <span class="visually-hidden">Rated {{ rate }} out of 5 stars</span>
+  <h3 class="pl-rcard__title">{{ r.title.value }}</h3>
+  <p class="pl-rcard__body">{{ r.body.value }}</p>
+  <div class="pl-rcard__who">
+    {%- if r.verified.value -%}{%- render 'purelane-icon', icon: 'check', stroke_width: '3' -%}{%- endif -%}
+    <b>{{ r.author.value }}</b>
+    {%- if prod != blank -%}<span>&middot; {{ prod.title }}</span>{%- endif -%}
+  </div>
+</article>

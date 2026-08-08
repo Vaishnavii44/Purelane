@@ -1,0 +1,146 @@
+{%- comment -%}
+  Purelane · Reviews marquee  (storefront anchor #reviews)
+  ---------------------------------------------------------------------------
+  Pulls published `review` metaobjects and scrolls them in an infinite,
+  CSS-only marquee that pauses on hover/focus and stops entirely under
+  prefers-reduced-motion (falling back to a horizontally scrollable rail).
+  The duplicated set is aria-hidden so screen readers hear each review once.
+  Header aggregate copy is fully editable from the theme editor.
+{%- endcomment -%}
+{%- liquid
+  assign anchor = section.settings.anchor | default: 'reviews' | handle
+  assign entries = shop.metaobjects.review.values
+  assign max = section.settings.count
+  assign speed = section.settings.speed
+-%}
+<section
+  id="{{ anchor }}"
+  class="pl-section pl-reviews"
+  data-pl-section="reviews"
+  {{ section.shopify_attributes }}
+>
+  <div class="pl-wrap">
+    <div class="pl-revhead pl-rv">
+      {%- if section.settings.kicker != blank -%}
+        <span class="pl-kicker">{{ section.settings.kicker }}</span>
+      {%- endif -%}
+      {%- if section.settings.agg_rating != blank -%}
+        <span class="pl-revhead__agg">
+          <span class="pl-revhead__st" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+          <b>{{ section.settings.agg_rating }}</b> {{ section.settings.agg_text }}
+        </span>
+      {%- endif -%}
+      {%- if section.settings.loved_text != blank -%}
+        <span class="pl-revhead__agg">{{ section.settings.loved_text }}</span>
+      {%- endif -%}
+    </div>
+  </div>
+
+  {%- if entries.size > 0 -%}
+    <div class="pl-revrail pl-rv" role="group" aria-label="Customer reviews" style="--pl-marq: {{ speed }}s;">
+      <div class="pl-revtrack">
+        <div class="pl-revseq">
+          {%- for r in entries limit: max -%}
+            {%- render 'purelane-review-card', review: r -%}
+          {%- endfor -%}
+        </div>
+        <div class="pl-revseq" aria-hidden="true">
+          {%- for r in entries limit: max -%}
+            {%- render 'purelane-review-card', review: r -%}
+          {%- endfor -%}
+        </div>
+      </div>
+    </div>
+  {%- else -%}
+    <div class="pl-wrap">
+      <p class="pl-reviews__empty">Add &ldquo;Review&rdquo; entries under Content &rarr; Metaobjects to populate this rail.</p>
+    </div>
+  {%- endif -%}
+</section>
+
+{% stylesheet %}
+.pl-revhead { display: flex; align-items: center; justify-content: center; gap: 10px 18px; flex-wrap: wrap; margin-bottom: 14px; }
+.pl-revhead__agg { display: inline-flex; align-items: center; gap: 8px; font-size: 11.5px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--pl-paper-2); }
+.pl-revhead__agg b { font-family: var(--pl-font-display); font-size: 16px; color: var(--pl-accent); letter-spacing: 0; }
+.pl-revhead__st { color: var(--pl-green-2); font-size: 12px; letter-spacing: 0.16em; }
+
+.pl-revrail {
+  overflow: hidden;
+  position: relative;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+.pl-revtrack { display: flex; width: max-content; animation: pl-marq var(--pl-marq, 52s) linear infinite; }
+.pl-revseq { display: contents; }
+.pl-revtrack .pl-rcard { margin-right: 12px; }
+.pl-revrail:hover .pl-revtrack,
+.pl-revrail:focus-within .pl-revtrack { animation-play-state: paused; }
+@keyframes pl-marq {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+.pl-rcard { flex: 0 0 auto; width: 284px; padding: 15px 17px; border-radius: 18px; }
+.pl-rcard__st { color: var(--pl-green-2); font-size: 10.5px; letter-spacing: 0.2em; margin-bottom: 9px; }
+.pl-rcard__title { font-family: var(--pl-font-display); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--pl-surface); margin: 0 0 7px; line-height: 1.2; }
+.pl-rcard__body { font-size: 12.6px; color: var(--pl-paper-2); line-height: 1.52; margin: 0 0 11px; }
+.pl-rcard__who { display: flex; align-items: center; gap: 7px; font-size: 9.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--pl-paper-3); }
+.pl-rcard__who b { color: var(--pl-teal-ink); font-weight: 700; }
+.pl-rcard__who span { color: var(--pl-paper-3); }
+.pl-rcard__who svg { width: 12px; height: 12px; color: var(--pl-green); flex: 0 0 auto; }
+
+.pl-reviews__empty { text-align: center; color: var(--pl-paper-2); }
+
+@media (max-width: 760px) {
+  .pl-rcard { width: 250px; padding: 13px 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pl-revtrack { animation: none; }
+  .pl-revrail { overflow-x: auto; }
+  .pl-revseq[aria-hidden='true'] { display: none; }
+}
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Purelane · Reviews",
+  "tag": "section",
+  "class": "pl-section-reviews",
+  "settings": [
+    { "type": "header", "content": "Header" },
+    { "type": "text", "id": "kicker", "label": "Kicker", "default": "That's what they said" },
+    { "type": "text", "id": "agg_rating", "label": "Aggregate rating", "default": "4.8" },
+    { "type": "text", "id": "agg_text", "label": "Aggregate text", "default": "from 8,000+ reviews" },
+    { "type": "text", "id": "loved_text", "label": "Secondary stat", "default": "Loved by 12 lakh+ homes" },
+    { "type": "header", "content": "Marquee" },
+    {
+      "type": "range",
+      "id": "count",
+      "label": "Reviews in the rail",
+      "min": 3,
+      "max": 20,
+      "step": 1,
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "speed",
+      "label": "Scroll duration (seconds)",
+      "min": 20,
+      "max": 90,
+      "step": 2,
+      "default": 52,
+      "info": "Higher is slower. Respects reduced-motion preferences."
+    },
+    { "type": "header", "content": "Advanced" },
+    {
+      "type": "text",
+      "id": "anchor",
+      "label": "Anchor ID",
+      "default": "reviews",
+      "info": "Used for on-page navigation links such as #reviews."
+    }
+  ],
+  "presets": [{ "name": "Purelane · Reviews" }]
+}
+{% endschema %}
