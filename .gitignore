@@ -10,3 +10,8 @@ Thumbs.db
 .shopify
 node_modules
 *.zip
+
+# Local secrets / tooling
+.env
+.env.local
+.playwright-mcp/
