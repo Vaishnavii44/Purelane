@@ -44,16 +44,51 @@ required credentials or irreversible actions.
 ## What the agent did vs. what a human did
 
 - **Agent:** repository analysis, all Liquid/CSS/JS, the seed script, theme-check validation,
-  local commits, decoding the prototype's base64 art into real SVG assets, and this
-  documentation.
+  local commits, decoding the prototype's base64 art into real SVG assets, an offline
+  `liquidjs` renderer plus Playwright DOM-assertion checks for verification, the live theme
+  deploy, and this documentation.
 - **Human (credentialed steps):** created the Partner/dev store, logged in, set the store
-  currency to INR, set the storefront preview password, and (pending) creates the Admin API
-  token and runs the seed / theme push.
+  currency to INR, set the storefront preview password, and created the Admin API token and
+  pasted it into the git-ignored `.env` — which the agent then used to seed the data and push
+  the full theme to the live store.
+
+## Where the AI failed me (and how I caught it)
+
+- The assistant first **redesigned the hero** (a dark-teal treatment) instead of preserving the
+  prototype's signature green water. Caught by a **visual diff against the prototype**, then
+  reverted to the exact scene gradients.
+- Dawn's base CSS `div:empty { display:none }` silently **collapsed the decorative background
+  layers** to 0×0. Caught by inspecting **computed styles** in the browser, fixed with a
+  higher-specificity rule.
+- A Liquid vs. `liquidjs` mismatch rendered `₹174.50` where Shopify floors integer division to
+  `₹174`. Caught by a **DOM assertion**, fixed by matching Shopify's `divided_by` semantics.
+- After the theme push the live store briefly served a **stale full-page cache**. Caught by
+  reading the files back from the theme via the API (proving the deploy landed) and confirming
+  a fresh render — a reminder to verify the *served* page, not just the upload.
+- Image-review budgets ran out mid-build, which pushed verification toward **DOM assertions** —
+  a more rigorous and repeatable check than eyeballing screenshots anyway.
+
+## What I'd systematise for twenty more of these
+
+1. **A prototype→Dawn scaffolder** — a checklist + generator that maps "a hero / a grid / a
+   marquee" to a namespaced section + blocks + schema, so structure is consistent and fast.
+2. **A golden-file harness** — the Playwright DOM + visual assertions promoted to a committed
+   test suite that runs per breakpoint on every change.
+3. **A standing offline renderer** so any theme can be previewed with mock data without a store
+   connection (great for review and CI).
+4. **A reusable data library** — the seed/definitions script generalised into a template
+   (metafields, metaobjects, collections, sample catalogue).
+5. **CI gates** — `theme-check` + Lighthouse budgets + the harness, blocking merge; the deploy
+   reduced to one command per environment.
+6. **Structured project memory** — one decisions/gotchas/commit-map file per build, so long or
+   resumed sessions stay grounded.
 
 ## Verifying the result
 
 ```bash
-npx @shopify/cli theme check          # 0 errors
-node --env-file=.env setup/seed.mjs   # idempotent data seed
-npx @shopify/cli theme dev            # local preview
+npx @shopify/cli theme check              # 0 errors / 0 purelane offences
+node --env-file=.env setup/seed.mjs       # idempotent data seed
+node preview-tools/render.mjs             # offline render of the real theme (no store)
+node --env-file=.env setup/deploy-all.mjs # push the full theme to the live store
+node --env-file=.env setup/check-live.mjs # read files back to verify the deploy landed
 ```

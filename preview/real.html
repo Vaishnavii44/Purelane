@@ -1,0 +1,1411 @@
+<!doctype html>
+<html lang="en" class="js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Purelane — real theme render (offline)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="../assets/purelane-tokens.css">
+  <link rel="stylesheet" href="../assets/purelane-background.css">
+  <link rel="stylesheet" href="../assets/purelane-sections.css">
+  <style>
+  body{margin:0}
+/* ==== collected from each section's {% stylesheet %} ==== */
+
+.pl-section.pl-hero { padding: 150px 0 var(--pl-sec-y); }
+.pl-hero {
+  position: relative;
+  z-index: 2;
+  min-height: 100svh;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+.pl-hero__overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(102deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.58) 30%, rgba(255, 255, 255, 0.14) 54%, transparent 68%);
+}
+.pl-hero__grid { width: 100%; position: relative; z-index: 2; }
+.pl-hero__copy { max-width: 600px; position: relative; z-index: 3; }
+.pl-hero .pl-d1 { margin-bottom: 20px; }
+.pl-lime { color: var(--pl-accent); }
+.pl-hero .pl-rule { margin: 0 0 20px; }
+.pl-hero__cta { display: flex; gap: 11px; flex-wrap: wrap; margin-top: 26px; }
+
+.pl-hero__prod {
+  position: absolute;
+  right: 2%;
+  bottom: 28px;
+  width: min(50vw, 560px);
+  z-index: 2;
+  filter: drop-shadow(0 24px 40px rgba(1, 66, 59, 0.28));
+}
+
+.pl-hero .pl-badges {
+  position: absolute;
+  right: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 96px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 8px;
+  border-radius: 20px;
+}
+.pl-badge { text-align: center; padding: 11px 4px; }
+.pl-badge + .pl-badge { border-top: 1px solid rgba(75, 58, 143, 0.14); }
+.pl-badge__i {
+  width: 38px;
+  height: 38px;
+  margin: 0 auto 8px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(75, 58, 143, 0.08);
+  border: 1px solid rgba(75, 58, 143, 0.18);
+  color: var(--pl-accent);
+}
+.pl-badge__i svg { width: 19px; height: 19px; }
+.pl-badge span { display: block; font-size: 8.5px; font-weight: 700; letter-spacing: 0.11em; text-transform: uppercase; color: var(--pl-paper-2); line-height: 1.34; }
+
+.pl-badgestrip { display: flex; gap: 8px; margin-top: 24px; }
+.pl-badgestrip > div { flex: 1; text-align: center; padding: 11px 6px; border-radius: 14px; font-size: 8.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--pl-paper-2); line-height: 1.3; }
+.pl-badgestrip svg { width: 18px; height: 18px; margin: 0 auto 6px; color: var(--pl-accent); }
+
+.pl-hstage { position: relative; width: 100%; height: clamp(380px, 74svh, 680px); }
+.pl-hslide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding-right: 2%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.85s var(--pl-ease);
+}
+.pl-hslide.is-on { opacity: 1; pointer-events: auto; }
+.pl-hp {
+  position: relative;
+  width: auto;
+  flex: 0 0 auto;
+  background-repeat: no-repeat;
+  background-position: center bottom;
+  background-size: contain;
+  opacity: 0;
+  transform: translateY(28px) scale(0.94);
+  transition: opacity 0.8s var(--pl-ease), transform 0.8s var(--pl-ease);
+  filter: drop-shadow(0 22px 36px rgba(1, 66, 59, 0.3));
+}
+.pl-hslide.is-on .pl-hp { opacity: 1; transform: none; }
+.pl-hslide.is-on .pl-hp--d1 { transition-delay: 0.06s; }
+.pl-hslide.is-on .pl-hp--d2 { transition-delay: 0.3s; }
+.pl-hslide.is-on .pl-hp--d3 { transition-delay: 0.54s; }
+.pl-hslide--1 .pl-hp--a { height: 100%; z-index: 3; }
+.pl-hslide--2 .pl-hp--a { height: 80%; margin-right: -8%; z-index: 1; }
+.pl-hslide--2 .pl-hp--b { height: 97%; z-index: 3; }
+.pl-hslide--3 .pl-hp--a { height: 75%; margin-right: -8%; z-index: 1; order: 1; }
+.pl-hslide--3 .pl-hp--c { height: 97%; z-index: 3; order: 2; }
+.pl-hslide--3 .pl-hp--b { height: 79%; margin-left: -8%; z-index: 2; order: 3; }
+
+.pl-hero .pl-ptag {
+  position: absolute;
+  left: 0;
+  bottom: 2%;
+  z-index: 6;
+  padding: 11px 14px 12px;
+  border-radius: 16px;
+  max-width: 52%;
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.8s var(--pl-ease) 0.62s, transform 0.8s var(--pl-ease) 0.62s;
+}
+.pl-hslide.is-on .pl-ptag { opacity: 1; transform: none; }
+.pl-ptag__lbl { display: block; font-size: 9px; font-weight: 800; letter-spacing: 0.17em; text-transform: uppercase; color: var(--pl-accent); }
+.pl-ptag__val { display: flex; align-items: baseline; gap: 7px; margin-top: 5px; }
+.pl-ptag__val strong { font-family: var(--pl-font-display); font-size: 23px; font-weight: 800; letter-spacing: -0.02em; color: var(--pl-surface); line-height: 1; }
+.pl-ptag__val s { font-size: 12px; color: var(--pl-paper-3); }
+.pl-ptag__cut {
+  display: inline-block;
+  margin-top: 7px;
+  font-size: 8.4px;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(201, 118, 29, 0.16);
+  border: 1px solid rgba(201, 118, 29, 0.36);
+  color: var(--pl-green);
+}
+
+.pl-hdots { display: flex; gap: 7px; justify-content: center; align-items: center; margin-top: 8px; position: relative; z-index: 4; }
+.pl-hdots button { width: 6px; height: 6px; padding: 0; border: 0; cursor: pointer; border-radius: 50%; background: rgba(75, 58, 143, 0.22); transition: 0.4s var(--pl-ease); }
+.pl-hdots button.is-on { background: var(--pl-accent); width: 20px; border-radius: 999px; }
+.pl-hdots button:hover { background: rgba(75, 58, 143, 0.4); }
+
+@media (max-width: 1200px) {
+  .pl-hero__copy { max-width: 470px; }
+  .pl-hero__prod { width: min(44vw, 440px); right: 3%; }
+}
+@media (max-width: 900px) {
+  .pl-section.pl-hero { padding: 132px 0 var(--pl-sec-y); }
+  .pl-hero__copy { max-width: none; }
+  .pl-hero__prod { position: relative; right: auto; bottom: auto; width: min(88vw, 420px); margin: 20px auto 0; }
+  .pl-hero__overlay { background: linear-gradient(180deg, rgba(255, 255, 255, 0.76) 0%, rgba(255, 255, 255, 0.42) 38%, rgba(255, 255, 255, 0.08) 100%); }
+  .pl-badges { display: none; }
+  .pl-hstage { height: clamp(300px, 44svh, 430px); }
+  .pl-ptag { padding: 9px 12px 10px; border-radius: 14px; max-width: 58%; }
+  .pl-ptag__val strong { font-size: 20px; }
+}
+@media (min-width: 901px) { .pl-badgestrip { display: none; } }
+@media (max-width: 620px) { .pl-section.pl-hero { padding: 118px 0 var(--pl-sec-y); } .pl-hero__prod { width: min(92vw, 360px); } }
+@media (prefers-reduced-motion: reduce) {
+  .pl-hslide, .pl-hp, .pl-ptag { transition: none; }
+  .pl-hp, .pl-ptag { opacity: 1; transform: none; }
+}
+
+
+
+.pl-revhead { display: flex; align-items: center; justify-content: center; gap: 10px 18px; flex-wrap: wrap; margin-bottom: 14px; }
+.pl-revhead__agg { display: inline-flex; align-items: center; gap: 8px; font-size: 11.5px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--pl-paper-2); }
+.pl-revhead__agg b { font-family: var(--pl-font-display); font-size: 16px; color: var(--pl-accent); letter-spacing: 0; }
+.pl-revhead__st { color: var(--pl-green-2); font-size: 12px; letter-spacing: 0.16em; }
+
+.pl-revrail {
+  overflow: hidden;
+  position: relative;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+.pl-revtrack { display: flex; width: max-content; animation: pl-marq var(--pl-marq, 52s) linear infinite; }
+.pl-revseq { display: contents; }
+.pl-revtrack .pl-rcard { margin-right: 12px; }
+.pl-revrail:hover .pl-revtrack,
+.pl-revrail:focus-within .pl-revtrack { animation-play-state: paused; }
+@keyframes pl-marq {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+.pl-rcard { flex: 0 0 auto; width: 284px; padding: 15px 17px; border-radius: 18px; }
+.pl-rcard__st { color: var(--pl-green-2); font-size: 10.5px; letter-spacing: 0.2em; margin-bottom: 9px; }
+.pl-rcard__title { font-family: var(--pl-font-display); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--pl-surface); margin: 0 0 7px; line-height: 1.2; }
+.pl-rcard__body { font-size: 12.6px; color: var(--pl-paper-2); line-height: 1.52; margin: 0 0 11px; }
+.pl-rcard__who { display: flex; align-items: center; gap: 7px; font-size: 9.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--pl-paper-3); }
+.pl-rcard__who b { color: var(--pl-teal-ink); font-weight: 700; }
+.pl-rcard__who span { color: var(--pl-paper-3); }
+.pl-rcard__who svg { width: 12px; height: 12px; color: var(--pl-green); flex: 0 0 auto; }
+
+.pl-reviews__empty { text-align: center; color: var(--pl-paper-2); }
+
+@media (max-width: 760px) {
+  .pl-rcard { width: 250px; padding: 13px 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pl-revtrack { animation: none; }
+  .pl-revrail { overflow-x: auto; }
+  .pl-revseq[aria-hidden='true'] { display: none; }
+}
+
+
+
+.pl-comborail {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  margin: 0 -18px;
+  padding: 4px 18px 14px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.pl-comborail::-webkit-scrollbar { display: none; }
+.pl-comborail .pl-combo { flex: 0 0 302px; scroll-snap-align: start; }
+.pl-swipecue {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--pl-paper-3);
+  margin-top: 2px;
+}
+.pl-swipecue svg { width: 16px; height: 16px; }
+.pl-railnote { text-align: center; font-size: 12px; color: var(--pl-paper-3); margin: 14px auto 0; max-width: 62ch; }
+.pl-combos__empty { text-align: center; color: var(--pl-paper-2); }
+@media (max-width: 760px) {
+  .pl-comborail .pl-combo { flex: 0 0 268px; }
+}
+
+
+
+.pl-sec-pad { padding: clamp(26px, 3.4vw, 40px); }
+.pl-bundles__head { margin-bottom: 16px; }
+.pl-bundles__head .pl-panel-head { margin-bottom: 0; }
+
+.pl-tiers { display: grid; gap: 14px; grid-template-columns: 1fr; }
+@media (min-width: 760px) { .pl-tiers { grid-template-columns: repeat(3, 1fr); } }
+
+.pl-tier { padding: 24px 22px; transition: 0.4s var(--pl-ease); }
+.pl-tier:hover { transform: translateY(-5px); }
+.pl-tier.is-best {
+  border-color: rgba(201, 118, 29, 0.46);
+  box-shadow: 0 22px 54px rgba(58, 44, 112, 0.14), 0 0 0 1px rgba(201, 118, 29, 0.24), var(--pl-g-inset);
+}
+.pl-tier__tag {
+  display: inline-block;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  padding: 5px 11px;
+  border-radius: 999px;
+  margin-bottom: 14px;
+  background: rgba(201, 118, 29, 0.14);
+  border: 1px solid rgba(201, 118, 29, 0.34);
+  color: var(--pl-green);
+}
+.pl-tier__pix { display: flex; gap: 6px; justify-content: center; margin-bottom: 14px; }
+.pl-tier__pix .pl-media { height: 58px; width: 40px; }
+.pl-tier__qty { font-family: var(--pl-font-display); font-weight: 800; font-size: 52px; line-height: 0.9; color: var(--pl-surface); letter-spacing: -0.03em; }
+.pl-tier__qty small { font-size: 14px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--pl-paper-3); display: block; margin-top: 6px; }
+.pl-tier__price { font-family: var(--pl-font-display); font-weight: 700; font-size: 27px; color: var(--pl-accent); margin: 16px 0 4px; }
+.pl-tier__price s { font-size: 14px; color: var(--pl-paper-3); font-weight: 500; margin-left: 8px; }
+.pl-tier__per { font-size: 12px; color: var(--pl-paper-2); margin: 0; }
+.pl-tier__list { list-style: none; margin: 16px 0 20px; padding: 0; display: grid; gap: 8px; }
+.pl-tier__list li { display: flex; gap: 9px; font-size: 13px; color: var(--pl-paper-2); }
+.pl-tier__list li svg { width: 14px; height: 14px; color: var(--pl-green); flex: 0 0 auto; margin-top: 4px; }
+.pl-tier .pl-btn { width: 100%; }
+.pl-bundles__empty { text-align: center; color: var(--pl-paper-2); }
+
+@media (max-width: 760px) {
+  .pl-tier__qty { font-size: 44px; }
+  .pl-sec-pad { padding: 22px 18px; }
+}
+
+
+
+.pl-shop__grid {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(2, 1fr);
+}
+@media (min-width: 860px) {
+  .pl-shop__grid { grid-template-columns: repeat(var(--pl-cols, 4), 1fr); }
+}
+.pl-shop__empty {
+  text-align: center;
+  color: var(--pl-paper-2);
+  margin: 0;
+}
+
+
+  </style>
+</head>
+<body>
+<header class="pl-siteheader" data-pl-section="siteheader" >
+  <div class="pl-glass pl-navpill">
+    <a class="pl-brand" href="/" aria-label="Purelane home">
+      <span class="pl-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 20.5 8v8L12 21 3.5 16V8L12 3Z"/><path d="M12 12 20.5 8M12 12v9M12 12 3.5 8"/></svg>
+      </span>
+      <span class="pl-brand__txt">
+        <span class="pl-n1">Purelane</span><span class="pl-n2">Clean, simply</span></span>
+    </a><nav class="pl-navlinks" aria-label="Main"><a href="#top">Home</a><a href="#ingredients">Ingredients</a><a href="#how">How it works</a><a href="#shop">Shop</a><a href="#bundles">Bundles</a></nav><div class="pl-navtools">
+      <a class="pl-ico pl-ico--hide-s" href="/search" aria-label="Search"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+</a>
+      <a class="pl-ico pl-ico--hide-s" href="/account/login" aria-label="Account">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c0-3.6 3.1-5.6 7-5.6s7 2 7 5.6"/></svg>
+      </a>
+      <a class="pl-ico" href="/cart" aria-label="Cart, 0 items" data-pl-cart><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6h2l2.2 10.4a1.6 1.6 0 0 0 1.6 1.3h7.6a1.6 1.6 0 0 0 1.6-1.3L20.5 9H6.4"/><circle cx="10" cy="20.5" r="1.1"/><circle cx="17.5" cy="20.5" r="1.1"/></svg>
+<span class="pl-cartdot" data-pl-cart-count>0</span>
+      </a>
+    </div>
+  </div>
+</header><script>
+  (function () {
+    document.addEventListener('click', function (e) {
+      var link = e.target.closest('[data-pl-cart]');
+      if (!link) return;
+      var drawer = document.querySelector('cart-drawer');
+      if (drawer && typeof drawer.open === 'function') { e.preventDefault(); drawer.open(link); }
+    });
+  })();
+</script>
+
+
+
+<div class="pl-scenes" id="pl-scenes" data-d="1" aria-hidden="true">
+  <div class="pl-scene pl-scene--1 is-on"></div>
+  <div class="pl-scene pl-scene--2"></div>
+  <div class="pl-scene pl-scene--3"></div>
+  <div class="pl-scene pl-scene--4"></div>
+  <div class="pl-water"></div>
+  <div class="pl-vig"></div>
+</div>
+
+<nav class="pl-rail" aria-label="Section progress" data-pl-rail>
+  <a href="#top" class="is-on" aria-label="Top"></a>
+  <a href="#ingredients" aria-label="Ingredients"></a>
+  <a href="#how" aria-label="How it works"></a>
+  <a href="#proof" aria-label="Proof"></a>
+  <a href="#bundles" aria-label="Bundles"></a>
+  <a href="#shop" aria-label="Shop"></a>
+  <a href="#reviews" aria-label="Reviews"></a>
+</nav>
+
+<main id="MainContent">
+<!-- section: hero (purelane-hero) -->
+<script src="../assets/purelane-hero.js" defer="defer"></script><section
+  id="top"
+  class="pl-section pl-hero"
+  data-pl-section="hero"
+  data-pl-scene="1"
+  data-interval="3800"
+  
+>
+  <div class="pl-hero__overlay" aria-hidden="true"></div>
+
+  <div class="pl-hero__grid pl-wrap"><div class="pl-badges pl-glass-2" aria-label="Product promises"><div class="pl-badge" >
+            <span class="pl-badge__i"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 21c0-6.5 3.5-11 8-12.5C20 15 16.5 20 12 21Z"/><path d="M12 21C12 14.5 8.5 10 4 8.5 4 15 7.5 20 12 21Z"/></svg>
+</span>
+            <span>Plant powered</span>
+          </div><div class="pl-badge" >
+            <span class="pl-badge__i"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 4.5 6v6.2c0 4.3 3.1 7.6 7.5 8.8 4.4-1.2 7.5-4.5 7.5-8.8V6L12 3Z"/><path d="m9 12 2.2 2.2L15.4 10"/></svg>
+</span>
+            <span>Safe for kids & pets</span>
+          </div><div class="pl-badge" >
+            <span class="pl-badge__i"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.4"/><path d="M6.4 17.6 17.6 6.4"/></svg>
+</span>
+            <span>Zero harsh chemicals</span>
+          </div></div><div class="pl-hero__copy">
+      <h1 class="pl-d1 pl-rv">Clean<br>
+That<br><span class="pl-lime">Lasts</span></h1>
+      <div class="pl-rule pl-rv pl-rv-d1" aria-hidden="true"><i></i><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 21c0-6.5 3.5-11 8-12.5C20 15 16.5 20 12 21Z"/><path d="M12 21C12 14.5 8.5 10 4 8.5 4 15 7.5 20 12 21Z"/></svg>
+<i></i></div><p class="pl-lede pl-rv pl-rv-d2">Homecare that works on the toughest grime, made from plants. Kind to your home, your family and the world outside it.</p><div class="pl-hero__cta pl-rv pl-rv-d3"><a class="pl-btn pl-btn-primary" href="#shop">
+            Shop now<svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h13m-5-6 6 6-6 6"/></svg>
+</a><a class="pl-btn pl-btn-ghost" href="#combos">See combos</a></div><div class="pl-badgestrip pl-rv pl-rv-d4"><div class="pl-glass-2"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 21c0-6.5 3.5-11 8-12.5C20 15 16.5 20 12 21Z"/><path d="M12 21C12 14.5 8.5 10 4 8.5 4 15 7.5 20 12 21Z"/></svg>
+Plant powered</div><div class="pl-glass-2"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 4.5 6v6.2c0 4.3 3.1 7.6 7.5 8.8 4.4-1.2 7.5-4.5 7.5-8.8V6L12 3Z"/><path d="m9 12 2.2 2.2L15.4 10"/></svg>
+Safe for kids & pets</div><div class="pl-glass-2"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.4"/><path d="M6.4 17.6 17.6 6.4"/></svg>
+Zero harsh chemicals</div></div></div>
+
+    <div class="pl-hero__prod pl-rv pl-rv-d2">
+      <div class="pl-hstage"><div
+              class="pl-hslide pl-hslide--1 is-on"
+              data-block-id="slide_1"
+              aria-hidden="false"
+              
+            ><span
+  class="pl-hp pl-hp--a pl-hp--d1"
+  style="aspect-ratio: 0.3229; background-image: url('../assets/purelane-art-kbtl.svg');"
+  aria-hidden="true"
+></span>
+<div class="pl-glass-2 pl-ptag"><span class="pl-ptag__lbl">Single bottle</span><span class="pl-ptag__val"><strong>₹200</strong><s>₹299</s></span><span class="pl-ptag__cut">33% off</span></div>
+            </div><div
+              class="pl-hslide pl-hslide--2"
+              data-block-id="slide_2"
+              aria-hidden="true"
+              
+            ><span
+  class="pl-hp pl-hp--a pl-hp--d1"
+  style="aspect-ratio: 0.322; background-image: url('../assets/purelane-art-tbtl.svg');"
+  aria-hidden="true"
+></span>
+<span
+  class="pl-hp pl-hp--b pl-hp--d2"
+  style="aspect-ratio: 0.3229; background-image: url('../assets/purelane-art-kbtl.svg');"
+  aria-hidden="true"
+></span>
+<div class="pl-glass-2 pl-ptag"><span class="pl-ptag__lbl">Any 2 products</span><span class="pl-ptag__val"><strong>₹349</strong><s>₹598</s></span><span class="pl-ptag__cut">Save ₹249</span></div>
+            </div><div
+              class="pl-hslide pl-hslide--3"
+              data-block-id="slide_3"
+              aria-hidden="true"
+              
+            ><span
+  class="pl-hp pl-hp--a pl-hp--d1"
+  style="aspect-ratio: 0.322; background-image: url('../assets/purelane-art-tbtl.svg');"
+  aria-hidden="true"
+></span>
+<span
+  class="pl-hp pl-hp--b pl-hp--d2"
+  style="aspect-ratio: 0.3416; background-image: url('../assets/purelane-art-mbtl.svg');"
+  aria-hidden="true"
+></span>
+<span
+  class="pl-hp pl-hp--c pl-hp--d3"
+  style="aspect-ratio: 0.3229; background-image: url('../assets/purelane-art-kbtl.svg');"
+  aria-hidden="true"
+></span>
+<div class="pl-glass-2 pl-ptag"><span class="pl-ptag__lbl">Any 3 products</span><span class="pl-ptag__val"><strong>₹499</strong><s>₹897</s></span><span class="pl-ptag__cut">Save ₹398</span></div>
+            </div></div><div class="pl-hdots" role="group" aria-label="Choose how many products to preview"><button type="button" class="is-on" aria-current="true" aria-label="Show slide 1"></button><button type="button" class="" aria-label="Show slide 2"></button><button type="button" class="" aria-label="Show slide 3"></button></div></div>
+  </div>
+</section>
+
+
+
+
+
+<!-- section: reviews (purelane-reviews) -->
+<section
+  id="reviews"
+  class="pl-section pl-reviews"
+  data-pl-section="reviews"
+  data-pl-scene="1"
+  
+>
+  <div class="pl-wrap">
+    <div class="pl-revhead pl-rv"><span class="pl-kicker">That's what they said</span><span class="pl-revhead__agg">
+          <span class="pl-revhead__st" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+          <b>4.8</b> from 8,000+ reviews
+        </span><span class="pl-revhead__agg">Loved by 12 lakh+ homes</span></div>
+  </div><div class="pl-revrail pl-rv" role="group" aria-label="Customer reviews" style="--pl-marq: 52s;">
+      <div class="pl-revtrack">
+        <div class="pl-revseq"><article class="pl-glass-2 pl-rcard">
+  <div class="pl-rcard__st" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+  <span class="visually-hidden">Rated 5 out of 5 stars</span>
+  <h3 class="pl-rcard__title">Finally, no harsh smell</h3>
+  <p class="pl-rcard__body">Cleans the hob better than my old spray and there is no chemical smell afterwards. The kids can be around while I clean.</p>
+  <div class="pl-rcard__who"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 13 4 4L19 7"/></svg>
+<b>Ananya R.</b><span>&middot; Foaming Kitchen Cleaner</span></div>
+</article>
+<article class="pl-glass-2 pl-rcard">
+  <div class="pl-rcard__st" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+  <span class="visually-hidden">Rated 5 out of 5 stars</span>
+  <h3 class="pl-rcard__title">Limescale gone</h3>
+  <p class="pl-rcard__body">Our taps had white crust for years. Two goes with this and they look new. Genuinely surprised.</p>
+  <div class="pl-rcard__who"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 13 4 4L19 7"/></svg>
+<b>Vikram S.</b><span>&middot; Tap & Limescale Remover</span></div>
+</article>
+<article class="pl-glass-2 pl-rcard">
+  <div class="pl-rcard__st" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+  <span class="visually-hidden">Rated 5 out of 5 stars</span>
+  <h3 class="pl-rcard__title">Laundry smells fresh</h3>
+  <p class="pl-rcard__body">Gentle on my daughter’s skin and the clothes come out soft without any synthetic perfume.</p>
+  <div class="pl-rcard__who"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 13 4 4L19 7"/></svg>
+<b>Meera K.</b><span>&middot; Natural Laundry Detergent</span></div>
+</article>
+<article class="pl-glass-2 pl-rcard">
+  <div class="pl-rcard__st" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;</div>
+  <span class="visually-hidden">Rated 4 out of 5 stars</span>
+  <h3 class="pl-rcard__title">Great value box</h3>
+  <p class="pl-rcard__body">Bought the whole home starter. Works out much cheaper than buying separately and covers every room.</p>
+  <div class="pl-rcard__who"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 13 4 4L19 7"/></svg>
+<b>Rahul D.</b><span>&middot; Whole Home Starter</span></div>
+</article>
+<article class="pl-glass-2 pl-rcard">
+  <div class="pl-rcard__st" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+  <span class="visually-hidden">Rated 5 out of 5 stars</span>
+  <h3 class="pl-rcard__title">Safe around the dog</h3>
+  <p class="pl-rcard__body">The floor cleaner is neem based and our labrador licks everything. No worries now.</p>
+  <div class="pl-rcard__who"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 13 4 4L19 7"/></svg>
+<b>Priya N.</b><span>&middot; Herbal Floor Cleaner</span></div>
+</article>
+<article class="pl-glass-2 pl-rcard">
+  <div class="pl-rcard__st" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+  <span class="visually-hidden">Rated 5 out of 5 stars</span>
+  <h3 class="pl-rcard__title">Switched everything</h3>
+  <p class="pl-rcard__body">Replaced five bottles under the sink with Purelane. Same clean, none of the nasties.</p>
+  <div class="pl-rcard__who"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 13 4 4L19 7"/></svg>
+<b>Kabir M.</b><span>&middot; Kitchen Essentials Box</span></div>
+</article>
+</div>
+        <div class="pl-revseq" aria-hidden="true"><article class="pl-glass-2 pl-rcard">
+  <div class="pl-rcard__st" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+  <span class="visually-hidden">Rated 5 out of 5 stars</span>
+  <h3 class="pl-rcard__title">Finally, no harsh smell</h3>
+  <p class="pl-rcard__body">Cleans the hob better than my old spray and there is no chemical smell afterwards. The kids can be around while I clean.</p>
+  <div class="pl-rcard__who"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 13 4 4L19 7"/></svg>
+<b>Ananya R.</b><span>&middot; Foaming Kitchen Cleaner</span></div>
+</article>
+<article class="pl-glass-2 pl-rcard">
+  <div class="pl-rcard__st" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+  <span class="visually-hidden">Rated 5 out of 5 stars</span>
+  <h3 class="pl-rcard__title">Limescale gone</h3>
+  <p class="pl-rcard__body">Our taps had white crust for years. Two goes with this and they look new. Genuinely surprised.</p>
+  <div class="pl-rcard__who"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 13 4 4L19 7"/></svg>
+<b>Vikram S.</b><span>&middot; Tap & Limescale Remover</span></div>
+</article>
+<article class="pl-glass-2 pl-rcard">
+  <div class="pl-rcard__st" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+  <span class="visually-hidden">Rated 5 out of 5 stars</span>
+  <h3 class="pl-rcard__title">Laundry smells fresh</h3>
+  <p class="pl-rcard__body">Gentle on my daughter’s skin and the clothes come out soft without any synthetic perfume.</p>
+  <div class="pl-rcard__who"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 13 4 4L19 7"/></svg>
+<b>Meera K.</b><span>&middot; Natural Laundry Detergent</span></div>
+</article>
+<article class="pl-glass-2 pl-rcard">
+  <div class="pl-rcard__st" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;</div>
+  <span class="visually-hidden">Rated 4 out of 5 stars</span>
+  <h3 class="pl-rcard__title">Great value box</h3>
+  <p class="pl-rcard__body">Bought the whole home starter. Works out much cheaper than buying separately and covers every room.</p>
+  <div class="pl-rcard__who"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 13 4 4L19 7"/></svg>
+<b>Rahul D.</b><span>&middot; Whole Home Starter</span></div>
+</article>
+<article class="pl-glass-2 pl-rcard">
+  <div class="pl-rcard__st" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+  <span class="visually-hidden">Rated 5 out of 5 stars</span>
+  <h3 class="pl-rcard__title">Safe around the dog</h3>
+  <p class="pl-rcard__body">The floor cleaner is neem based and our labrador licks everything. No worries now.</p>
+  <div class="pl-rcard__who"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 13 4 4L19 7"/></svg>
+<b>Priya N.</b><span>&middot; Herbal Floor Cleaner</span></div>
+</article>
+<article class="pl-glass-2 pl-rcard">
+  <div class="pl-rcard__st" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+  <span class="visually-hidden">Rated 5 out of 5 stars</span>
+  <h3 class="pl-rcard__title">Switched everything</h3>
+  <p class="pl-rcard__body">Replaced five bottles under the sink with Purelane. Same clean, none of the nasties.</p>
+  <div class="pl-rcard__who"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 13 4 4L19 7"/></svg>
+<b>Kabir M.</b><span>&middot; Kitchen Essentials Box</span></div>
+</article>
+</div>
+      </div>
+    </div></section>
+
+
+
+
+
+<!-- section: ingredients (purelane-ingredients) -->
+<section
+  id="ingredients"
+  class="pl-section pl-ingredients"
+  data-pl-section="ingredients"
+  data-pl-scene="2"
+  
+>
+  <div class="pl-wrap">
+    <div class="pl-glass pl-sec-pad pl-rv"><div class="pl-panel-head pl-rv"><h2 class="pl-d2">Sourced from nature</h2><div class="pl-rule" aria-hidden="true"><i></i><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 21c0-6.5 3.5-11 8-12.5C20 15 16.5 20 12 21Z"/><path d="M12 21C12 14.5 8.5 10 4 8.5 4 15 7.5 20 12 21Z"/></svg>
+<i></i></div></div>
+<div class="pl-ing"><div class="pl-ing-i" >
+            <div class="pl-art"><svg viewBox="0 0 100 100" fill="none" stroke="#ece6f7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="50" cy="62" r="25"/><path d="M31 53c9-6 29-6 38 0" stroke="#f0a03c"/><path d="M41 63c4 8 14 8 18 0" opacity=".55"/><path d="M50 37V25"/><path d="M50 27C42 18 30 16 21 21c5 10 17 13 29 6Z" stroke="#f0a03c"/><path d="M50 27c8-9 20-11 29-6-5 10-17 13-29 6Z" stroke="#f0a03c"/></svg></div>
+            <h4>Coconut</h4>
+            <p>Plant-derived cleansers that lift grease</p>
+          </div><div class="pl-ing-i" >
+            <div class="pl-art"><svg viewBox="0 0 100 100" fill="none" stroke="#ece6f7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="45" cy="58" r="23"/><path d="M45 35v46M22 58h46" opacity=".4"/><path d="M29 42 61 74M61 42 29 74" opacity=".26"/><path d="M62 28c13-1 20 10 15 20-4 8-15 9-19 2" stroke="#f0a03c"/><path d="M45 34c-3-8 2-15 10-16 1 9-3 15-10 16Z" stroke="#f0a03c"/></svg></div>
+            <h4>Orange peel</h4>
+            <p>Natural degreaser and fresh citrus lift</p>
+          </div><div class="pl-ing-i" >
+            <div class="pl-art"><svg viewBox="0 0 100 100" fill="none" stroke="#ece6f7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="36" cy="66" r="16"/><circle cx="64" cy="69" r="14"/><circle cx="50" cy="43" r="14"/><path d="M50 29V17"/><path d="M50 21c-8-8-18-8-23-2 7 8 17 10 23 2Z" stroke="#f0a03c"/><path d="M31 60a5 5 0 0 1 4-4" opacity=".6"/><path d="M46 38a5 5 0 0 1 4-4" opacity=".6"/></svg></div>
+            <h4>Soap nut</h4>
+            <p>A traditional plant foaming agent</p>
+          </div><div class="pl-ing-i" >
+            <div class="pl-art"><svg viewBox="0 0 100 100" fill="none" stroke="#ece6f7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 82C36 66 58 44 82 20" stroke="#f0a03c"/><path d="M27 73c-6-7-4-15 3-18 4 7 3 14-3 18Z"/><path d="M31 69c8-4 15 0 16 8-8 2-14-1-16-8Z"/><path d="M41 59c-6-7-4-16 3-19 4 7 3 15-3 19Z"/><path d="M45 55c9-4 16 0 17 8-8 2-15-1-17-8Z"/><path d="M56 44c-6-7-4-16 3-19 4 7 3 15-3 19Z"/><path d="M60 40c9-4 16 0 17 8-8 2-15-1-17-8Z"/><path d="M70 30c-5-7-3-15 4-18 3 7 2 14-4 18Z"/></svg></div>
+            <h4>Neem</h4>
+            <p>Time-tested antibacterial from the tree</p>
+          </div><div class="pl-ing-i" >
+            <div class="pl-art"><svg viewBox="0 0 100 100" fill="none" aria-hidden="true"><g fill="#ece6f7" opacity=".88"><path d="M50 88C44 62 39 42 24 15c15 27 22 47 29 73Z"/><path d="M52 88C50 60 50 39 44 9c11 29 13 50 12 79Z"/><path d="M54 88C56 60 60 40 74 13c-11 28-15 48-16 75Z"/><path d="M56 88C60 64 68 48 86 27c-14 22-21 38-26 61Z"/><path d="M48 88C44 66 36 50 18 30c14 21 22 36 27 58Z"/></g><path d="M50 88h6" stroke="#f0a03c" stroke-width="2.4" stroke-linecap="round"/></svg></div>
+            <h4>Lemongrass</h4>
+            <p>Clean fragrance with nothing synthetic</p>
+          </div></div>
+    </div>
+  </div>
+</section>
+
+
+
+<!-- section: how (purelane-pillars) -->
+<section
+  id="how"
+  class="pl-section pl-how"
+  data-pl-section="pillars"
+  data-pl-scene="2"
+  
+>
+  <div class="pl-wrap">
+    <div class="pl-pillars"><article class="pl-glass pl-pillar pl-rv" >
+          <span class="pl-pi"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8.5" r="3.2"/><circle cx="16.4" cy="6.6" r="2.2"/><circle cx="15" cy="13" r="2.8"/><circle cx="8.6" cy="15.6" r="2.1"/><path d="M4 21h16"/></svg>
+</span>
+          <h3 class="pl-d3">Less scrubbing</h3>
+          <p class="pl-body-s">A foaming formulation. The foam clings to grease and lifts it, so you wipe instead of scrub.</p><a class="pl-btn pl-btn-ghost pl-btn-sm" href="#shop">Learn more</a></article><article class="pl-glass pl-pillar pl-rv pl-rv-d2" >
+          <span class="pl-pi"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 4.5 6v6.2c0 4.3 3.1 7.6 7.5 8.8 4.4-1.2 7.5-4.5 7.5-8.8V6L12 3Z"/><path d="m9 12 2.2 2.2L15.4 10"/></svg>
+</span>
+          <h3 class="pl-d3">Clean ingredients</h3>
+          <p class="pl-body-s">No sulphates, no chlorine, no synthetic fragrance. Nothing on the label you would not want near your food.</p><a class="pl-btn pl-btn-ghost pl-btn-sm" href="#ingredients">Learn more</a></article><article class="pl-glass pl-pillar pl-rv pl-rv-d3" >
+          <span class="pl-pi"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20s-7-4.4-7-9.4A4.1 4.1 0 0 1 12 8a4.1 4.1 0 0 1 7 2.6c0 5-7 9.4-7 9.4Z"/></svg>
+</span>
+          <h3 class="pl-d3">Safe around everyone</h3>
+          <p class="pl-body-s">Gentle on hands, safe around kids and pets, and it leaves no toxic residue on the surfaces you touch every day.</p><a class="pl-btn pl-btn-ghost pl-btn-sm" href="#proof">Learn more</a></article></div>
+  </div>
+</section>
+
+
+
+<!-- section: proof (purelane-proof) -->
+<script src="../assets/purelane-rotator.js" defer="defer"></script>
+<section
+  id="proof"
+  class="pl-section pl-proof-sec"
+  data-pl-section="proof"
+  data-pl-scene="3"
+  
+><div class="pl-wrap">
+    <div class="pl-glass pl-sec-pad pl-rv">
+      <div class="pl-proof">
+        <div class="pl-proof-l"><span class="pl-kicker">Why it works</span><h2 class="pl-d2">Tough on grime.<br>
+Gentle on everything else.</h2><p class="pl-body-s">Every formula is built on plant-derived cleansers and essential oils. It behaves exactly like the cleaner you are used to, minus the things you never signed up for.</p><a class="pl-btn pl-btn-primary" href="#ingredients">
+              See the ingredient list<svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h13m-5-6 6 6-6 6"/></svg>
+</a></div><div class="pl-glass-2 pl-rot" role="group" aria-label="Product highlights" data-interval="2900">
+            <div class="pl-frame"><img
+                  class="pl-pimg is-on"
+                  src="../assets/purelane-art-kitchen.svg"
+                  alt=""
+                  aria-hidden="true"
+                  width="200"
+                  height="460"
+                  loading="lazy"
+                  decoding="async"
+                  data-name="Kitchen cleaner"
+                  data-note="Foam lifts grease, no scrubbing"
+                  
+                ><img
+                  class="pl-pimg"
+                  src="../assets/purelane-art-tap.svg"
+                  alt=""
+                  aria-hidden="true"
+                  width="200"
+                  height="460"
+                  loading="lazy"
+                  decoding="async"
+                  data-name="Tap &amp; limescale"
+                  data-note="Melts hard water stains"
+                  
+                ><img
+                  class="pl-pimg"
+                  src="../assets/purelane-art-laundry.svg"
+                  alt=""
+                  aria-hidden="true"
+                  width="200"
+                  height="460"
+                  loading="lazy"
+                  decoding="async"
+                  data-name="Laundry detergent"
+                  data-note="Tough on odour, soft on fabric"
+                  
+                ><img
+                  class="pl-pimg"
+                  src="../assets/purelane-art-toilet.svg"
+                  alt=""
+                  aria-hidden="true"
+                  width="200"
+                  height="460"
+                  loading="lazy"
+                  decoding="async"
+                  data-name="Toilet cleaner"
+                  data-note="Kills 99.9% of germs"
+                  
+                ><img
+                  class="pl-pimg"
+                  src="../assets/purelane-art-floor.svg"
+                  alt=""
+                  aria-hidden="true"
+                  width="200"
+                  height="460"
+                  loading="lazy"
+                  decoding="async"
+                  data-name="Floor cleaner"
+                  data-note="Neem powered, pet safe"
+                  
+                ><img
+                  class="pl-pimg"
+                  src="../assets/purelane-art-dish.svg"
+                  alt=""
+                  aria-hidden="true"
+                  width="200"
+                  height="460"
+                  loading="lazy"
+                  decoding="async"
+                  data-name="Dishwash gel"
+                  data-note="Cuts grease, kind to hands"
+                  
+                ></div><div class="pl-cap" aria-live="polite">
+              <b>Kitchen cleaner</b>
+              <span>Foam lifts grease, no scrubbing</span>
+            </div>
+            <div class="pl-dots"><button type="button" class="is-on" aria-current="true" aria-label="Show Kitchen cleaner"></button><button type="button" class="" aria-label="Show Tap &amp; limescale"></button><button type="button" class="" aria-label="Show Laundry detergent"></button><button type="button" class="" aria-label="Show Toilet cleaner"></button><button type="button" class="" aria-label="Show Floor cleaner"></button><button type="button" class="" aria-label="Show Dishwash gel"></button></div>
+          </div><div class="pl-glass-2 pl-stats pl-proof-stats"><div class="pl-stat" >
+                <div class="pl-ring">99.9%</div>
+                <h5>Germ kill</h5>
+                <p>Tested against germs and bacteria</p>
+              </div><div class="pl-stat" >
+                <div class="pl-ring">0%</div>
+                <h5>Sulphates</h5>
+                <p>No SLS, chlorine or parabens</p>
+              </div><div class="pl-stat" >
+                <div class="pl-ring">100%</div>
+                <h5>Plant based</h5>
+                <p>Cleansers derived from plants</p>
+              </div><div class="pl-stat" >
+                <div class="pl-ring">4.8</div>
+                <h5>Rated</h5>
+                <p>Across 8,000+ verified reviews</p>
+              </div></div></div>
+    </div>
+  </div>
+</section>
+
+
+
+<!-- section: combos (purelane-combos) -->
+<section
+  id="combos"
+  class="pl-section pl-combos"
+  data-pl-section="combos"
+  data-pl-scene="3"
+  
+>
+  <div class="pl-wrap"><div class="pl-panel-head pl-rv"><span class="pl-kicker">Pre-built to save you money</span><h2 class="pl-d2">Best selling combos</h2><div class="pl-rule" aria-hidden="true"><i></i><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 21c0-6.5 3.5-11 8-12.5C20 15 16.5 20 12 21Z"/><path d="M12 21C12 14.5 8.5 10 4 8.5 4 15 7.5 20 12 21Z"/></svg>
+<i></i></div><p class="pl-lede">Swipe through the boxes people order most. Each one is already priced below buying the same products on their own.</p></div>
+<div
+        class="pl-comborail pl-rv"
+        tabindex="0"
+        role="group"
+        aria-label="Best selling combos"
+      ><article class="pl-glass pl-combo is-hero">
+  <div class="pl-combo__tray"><span class="pl-combo__save"><span class="pl-save">You save ₹398</span></span><span class="pl-combo__flag"><span class="pl-flag">Bestseller</span></span><div class="pl-stack"><span class="pl-stack__it"><div class="pl-media">
+    
+    <img class="pl-img" src="../assets/purelane-art-kitchen.svg" alt="" loading="lazy" width="200" height="200">
+    
+  </div><span>Cuts grease</span></span><span class="pl-stack__plus" aria-hidden="true">+</span><span class="pl-stack__it"><div class="pl-media">
+    
+    <img class="pl-img" src="../assets/purelane-art-dish.svg" alt="" loading="lazy" width="200" height="200">
+    
+  </div><span>Soft on hands</span></span><span class="pl-stack__plus" aria-hidden="true">+</span><span class="pl-stack__it"><div class="pl-media">
+    
+    <img class="pl-img" src="../assets/purelane-art-metal.svg" alt="" loading="lazy" width="200" height="200">
+    
+  </div><span>Streak-free shine</span></span></div>
+  </div>
+  <div class="pl-combo__body">
+    <h3 class="pl-combo__title">Kitchen Essentials Box</h3><div class="pl-combo__cnt">3 products</div><p class="pl-combo__inc">Everything the kitchen needs in one box — foaming cleaner, dishwash gel and a metal-care bottle.</p>
+    <div class="pl-combo__prow">
+      <strong class="pl-combo__price">₹499</strong><s class="pl-combo__was">₹897</s>
+        <em class="pl-combo__off">Save ₹398</em></div>
+    <div class="pl-combo__fine">Inclusive of all taxes &middot; COD available</div>
+    <a class="pl-btn pl-btn-primary" href="#shop">
+      Shop bundle<svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h13m-5-6 6 6-6 6"/></svg>
+</a>
+  </div>
+</article>
+<article class="pl-glass pl-combo">
+  <div class="pl-combo__tray"><span class="pl-combo__save"><span class="pl-save">You save ₹399</span></span><span class="pl-combo__flag"><span class="pl-flag">Value</span></span><div class="pl-stack"><span class="pl-stack__it"><div class="pl-media">
+    
+    <img class="pl-img" src="../assets/purelane-art-laundry.svg" alt="" loading="lazy" width="200" height="200">
+    
+  </div><span>Odour-free wash</span></span><span class="pl-stack__plus" aria-hidden="true">+</span><span class="pl-stack__it"><div class="pl-media">
+    
+    <img class="pl-img" src="../assets/purelane-art-wm.svg" alt="" loading="lazy" width="200" height="200">
+    
+  </div><span>Machine-clean</span></span><span class="pl-stack__plus" aria-hidden="true">+</span><span class="pl-stack__it"><div class="pl-media">
+    
+    <img class="pl-img" src="../assets/purelane-art-floor.svg" alt="" loading="lazy" width="200" height="200">
+    
+  </div><span>Fresh floors</span></span></div>
+  </div>
+  <div class="pl-combo__body">
+    <h3 class="pl-combo__title">Laundry Care Box</h3><div class="pl-combo__cnt">3 products</div><p class="pl-combo__inc">Softer, fresher laundry and sparkling floors, priced below buying each on its own.</p>
+    <div class="pl-combo__prow">
+      <strong class="pl-combo__price">₹549</strong><s class="pl-combo__was">₹948</s>
+        <em class="pl-combo__off">Save ₹399</em></div>
+    <div class="pl-combo__fine">Inclusive of all taxes &middot; COD available</div>
+    <a class="pl-btn pl-btn-ghost" href="#shop">
+      Shop bundle<svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h13m-5-6 6 6-6 6"/></svg>
+</a>
+  </div>
+</article>
+<article class="pl-glass pl-combo">
+  <div class="pl-combo__tray"><span class="pl-combo__save"><span class="pl-save">You save ₹299</span></span><div class="pl-stack"><span class="pl-stack__it"><div class="pl-media">
+    
+    <img class="pl-img" src="../assets/purelane-art-toilet.svg" alt="" loading="lazy" width="200" height="200">
+    
+  </div><span>Kills 99.9% germs</span></span><span class="pl-stack__plus" aria-hidden="true">+</span><span class="pl-stack__it"><div class="pl-media">
+    
+    <img class="pl-img" src="../assets/purelane-art-tap.svg" alt="" loading="lazy" width="200" height="200">
+    
+  </div><span>Melts limescale</span></span><span class="pl-stack__plus" aria-hidden="true">+</span><span class="pl-stack__it"><div class="pl-media">
+    
+    <img class="pl-img" src="../assets/purelane-art-handwash.svg" alt="" loading="lazy" width="200" height="200">
+    
+  </div><span>Gentle handwash</span></span></div>
+  </div>
+  <div class="pl-combo__body">
+    <h3 class="pl-combo__title">Bathroom Deep-Clean Box</h3><div class="pl-combo__cnt">3 products</div><p class="pl-combo__inc">A non-toxic bathroom kit that disinfects, de-scales and leaves hands soft.</p>
+    <div class="pl-combo__prow">
+      <strong class="pl-combo__price">₹449</strong><s class="pl-combo__was">₹748</s>
+        <em class="pl-combo__off">Save ₹299</em></div>
+    <div class="pl-combo__fine">Inclusive of all taxes &middot; COD available</div>
+    <a class="pl-btn pl-btn-ghost" href="#shop">
+      Shop bundle<svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h13m-5-6 6 6-6 6"/></svg>
+</a>
+  </div>
+</article>
+<article class="pl-glass pl-combo">
+  <div class="pl-combo__tray"><span class="pl-combo__save"><span class="pl-save">You save ₹596</span></span><span class="pl-combo__flag"><span class="pl-flag">Most saved</span></span><div class="pl-stack"><span class="pl-stack__it"><div class="pl-media">
+    
+    <img class="pl-img" src="../assets/purelane-art-kitchen.svg" alt="" loading="lazy" width="200" height="200">
+    
+  </div><span>Every room</span></span><span class="pl-stack__plus" aria-hidden="true">+</span><span class="pl-stack__it"><div class="pl-media">
+    
+    <img class="pl-img" src="../assets/purelane-art-floor.svg" alt="" loading="lazy" width="200" height="200">
+    
+  </div><span>One order</span></span><span class="pl-stack__plus" aria-hidden="true">+</span><span class="pl-stack__it"><div class="pl-media">
+    
+    <img class="pl-img" src="../assets/purelane-art-laundry.svg" alt="" loading="lazy" width="200" height="200">
+    
+  </div><span>Free shipping</span></span><span class="pl-stack__plus" aria-hidden="true">+</span><span class="pl-stack__it"><div class="pl-media">
+    
+    <img class="pl-img" src="../assets/purelane-art-toilet.svg" alt="" loading="lazy" width="200" height="200">
+    
+  </div></span><span class="pl-stack__plus" aria-hidden="true">+</span><span class="pl-stack__it"><div class="pl-media">
+    
+    <img class="pl-img" src="../assets/purelane-art-dish.svg" alt="" loading="lazy" width="200" height="200">
+    
+  </div></span></div>
+  </div>
+  <div class="pl-combo__body">
+    <h3 class="pl-combo__title">Whole Home Starter</h3><div class="pl-combo__cnt">5 products</div><p class="pl-combo__inc">Five plant-based formulas that replace every harsh bottle under your sink.</p>
+    <div class="pl-combo__prow">
+      <strong class="pl-combo__price">₹799</strong><s class="pl-combo__was">₹1,395</s>
+        <em class="pl-combo__off">Save ₹596</em></div>
+    <div class="pl-combo__fine">Inclusive of all taxes &middot; COD available</div>
+    <a class="pl-btn pl-btn-ghost" href="#shop">
+      Shop bundle<svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h13m-5-6 6 6-6 6"/></svg>
+</a>
+  </div>
+</article>
+<article class="pl-glass pl-combo">
+  <div class="pl-combo__tray"><span class="pl-combo__save"><span class="pl-save">You save ₹249</span></span><div class="pl-stack"><span class="pl-stack__it"><div class="pl-media">
+    
+    <img class="pl-img" src="../assets/purelane-art-tap.svg" alt="" loading="lazy" width="200" height="200">
+    
+  </div><span>De-scales taps</span></span><span class="pl-stack__plus" aria-hidden="true">+</span><span class="pl-stack__it"><div class="pl-media">
+    
+    <img class="pl-img" src="../assets/purelane-art-metal.svg" alt="" loading="lazy" width="200" height="200">
+    
+  </div><span>Restores shine</span></span></div>
+  </div>
+  <div class="pl-combo__body">
+    <h3 class="pl-combo__title">Hard Water Rescue</h3><div class="pl-combo__cnt">2 products</div><p class="pl-combo__inc">Melt away limescale and bring back the shine on taps, tiles and fittings.</p>
+    <div class="pl-combo__prow">
+      <strong class="pl-combo__price">₹399</strong><s class="pl-combo__was">₹648</s>
+        <em class="pl-combo__off">Save ₹249</em></div>
+    <div class="pl-combo__fine">Inclusive of all taxes &middot; COD available</div>
+    <a class="pl-btn pl-btn-ghost" href="#shop">
+      Shop bundle<svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h13m-5-6 6 6-6 6"/></svg>
+</a>
+  </div>
+</article>
+<article class="pl-glass pl-combo">
+  <div class="pl-combo__tray"><span class="pl-combo__save"><span class="pl-save">You save ₹269</span></span><div class="pl-stack"><span class="pl-stack__it"><div class="pl-media">
+    
+    <img class="pl-img" src="../assets/purelane-art-floor.svg" alt="" loading="lazy" width="200" height="200">
+    
+  </div><span>Neem powered</span></span><span class="pl-stack__plus" aria-hidden="true">+</span><span class="pl-stack__it"><div class="pl-media">
+    
+    <img class="pl-img" src="../assets/purelane-art-handwash.svg" alt="" loading="lazy" width="200" height="200">
+    
+  </div><span>Safe for paws</span></span></div>
+  </div>
+  <div class="pl-combo__body">
+    <h3 class="pl-combo__title">Pet-safe Floor Duo</h3><div class="pl-combo__cnt">2 products</div><p class="pl-combo__inc">A neem-powered floor clean that is safe around kids and pets.</p>
+    <div class="pl-combo__prow">
+      <strong class="pl-combo__price">₹429</strong><s class="pl-combo__was">₹698</s>
+        <em class="pl-combo__off">Save ₹269</em></div>
+    <div class="pl-combo__fine">Inclusive of all taxes &middot; COD available</div>
+    <a class="pl-btn pl-btn-ghost" href="#shop">
+      Shop bundle<svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h13m-5-6 6 6-6 6"/></svg>
+</a>
+  </div>
+</article>
+</div><div class="pl-swipecue" aria-hidden="true"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h13m-5-6 6 6-6 6"/></svg>
+Swipe for more combos
+        </div><p class="pl-railnote">Tapping "Shop bundle" opens the product with these items included. You can still swap anything before you pay.</p></div>
+</section>
+
+
+
+
+
+<!-- section: bundles (purelane-bundles) -->
+<section
+  id="bundles"
+  class="pl-section pl-bundles"
+  data-pl-section="bundles"
+  data-pl-scene="3"
+  
+>
+  <div class="pl-wrap">
+    <div class="pl-glass pl-sec-pad pl-rv pl-bundles__head"><div class="pl-panel-head pl-rv"><span class="pl-kicker">Build your bundle</span><h2 class="pl-d2">One box. Every room.</h2><p class="pl-lede">Mix and match across kitchen, laundry, home and skin. One flat price, no code needed, free shipping either way.</p></div>
+</div>
+
+    <div class="pl-tiers"><article class="pl-glass pl-tier pl-rv" ><span class="pl-tier__tag">Starter</span><div class="pl-tier__pix" aria-hidden="true"><div class="pl-media">
+    
+    <img class="pl-img" src="../assets/purelane-art-kitchen.svg" alt="" loading="lazy" width="200" height="200">
+    
+  </div><div class="pl-media">
+    
+    <img class="pl-img" src="../assets/purelane-art-dish.svg" alt="" loading="lazy" width="200" height="200">
+    
+  </div></div><div class="pl-tier__qty">2<small>Products</small></div>
+          <div class="pl-tier__price">
+            ₹349<s>₹598</s></div><p class="pl-tier__per">Flat ₹174 per product</p><ul class="pl-tier__list"><li><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 13 4 4L19 7"/></svg>
+<span>Pick any two products<br>
+Free shipping across India</span></li></ul><a class="pl-btn pl-btn-ghost" href="#shop">
+            Build this box</a>
+        </article><article class="pl-glass pl-tier pl-rv pl-rv-d1 is-best" ><span class="pl-tier__tag">Most popular</span><div class="pl-tier__pix" aria-hidden="true"><div class="pl-media">
+    
+    <img class="pl-img" src="../assets/purelane-art-kitchen.svg" alt="" loading="lazy" width="200" height="200">
+    
+  </div><div class="pl-media">
+    
+    <img class="pl-img" src="../assets/purelane-art-laundry.svg" alt="" loading="lazy" width="200" height="200">
+    
+  </div><div class="pl-media">
+    
+    <img class="pl-img" src="../assets/purelane-art-floor.svg" alt="" loading="lazy" width="200" height="200">
+    
+  </div></div><div class="pl-tier__qty">3<small>Products</small></div>
+          <div class="pl-tier__price">
+            ₹499<s>₹897</s></div><p class="pl-tier__per">Flat ₹166 per product</p><ul class="pl-tier__list"><li><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 13 4 4L19 7"/></svg>
+<span>Pick any three products<br>
+Covers kitchen and laundry<br>
+Free shipping across India</span></li></ul><a class="pl-btn pl-btn-primary" href="#shop">
+            Build this box<svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h13m-5-6 6 6-6 6"/></svg>
+</a>
+        </article><article class="pl-glass pl-tier pl-rv pl-rv-d2" ><span class="pl-tier__tag">Whole home</span><div class="pl-tier__pix" aria-hidden="true"><div class="pl-media">
+    
+    <img class="pl-img" src="../assets/purelane-art-kitchen.svg" alt="" loading="lazy" width="200" height="200">
+    
+  </div><div class="pl-media">
+    
+    <img class="pl-img" src="../assets/purelane-art-laundry.svg" alt="" loading="lazy" width="200" height="200">
+    
+  </div><div class="pl-media">
+    
+    <img class="pl-img" src="../assets/purelane-art-floor.svg" alt="" loading="lazy" width="200" height="200">
+    
+  </div><div class="pl-media">
+    
+    <img class="pl-img" src="../assets/purelane-art-toilet.svg" alt="" loading="lazy" width="200" height="200">
+    
+  </div><div class="pl-media">
+    
+    <img class="pl-img" src="../assets/purelane-art-dish.svg" alt="" loading="lazy" width="200" height="200">
+    
+  </div></div><div class="pl-tier__qty">5<small>Products</small></div>
+          <div class="pl-tier__price">
+            ₹799<s>₹1,395</s></div><p class="pl-tier__per">Flat ₹159 per product</p><ul class="pl-tier__list"><li><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 13 4 4L19 7"/></svg>
+<span>Pick any five products<br>
+Every room in one order<br>
+Free shipping across India</span></li></ul><a class="pl-btn pl-btn-ghost" href="#shop">
+            Build this box</a>
+        </article></div>
+  </div>
+</section>
+
+
+
+
+
+<!-- section: shop (purelane-product-grid) -->
+<script src="../assets/product-form.js" defer="defer"></script><section
+  id="shop"
+  class="pl-section pl-shop"
+  data-pl-section="grid"
+  data-pl-scene="3"
+  
+>
+  <div class="pl-wrap"><div class="pl-panel-head pl-rv"><span class="pl-kicker">Bestsellers</span><h2 class="pl-d2">Loved by 30,000 homes</h2><div class="pl-rule" aria-hidden="true"><i></i><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 21c0-6.5 3.5-11 8-12.5C20 15 16.5 20 12 21Z"/><path d="M12 21C12 14.5 8.5 10 4 8.5 4 15 7.5 20 12 21Z"/></svg>
+<i></i></div></div>
+<div class="pl-shop__grid" style="--pl-cols: 4;"><article class="pl-glass pl-card pl-rv">
+  <div class="pl-card__shot"><span class="pl-card__pill"><span class="pl-pill">Best seller</span></span><div class="pl-media">
+    
+    <img class="pl-img" src="../assets/purelane-art-kitchen.svg" alt="" loading="lazy" width="200" height="200">
+    
+  </div></div>
+  <h3 class="pl-card__title">Foaming Kitchen Cleaner</h3><div class="pl-rating"><b>★ 4.9</b> · 412 reviews</div><div class="pl-card__pr"><div class="pl-price">
+  <span class="pl-price__now">₹200</span><s class="pl-price__was">₹299</s><em class="pl-price__off">33% off</em></div>
+</div><product-form class="pl-card__form" data-hide-errors="true"><form method="post" action="/cart/add" class="pl-formshim" data-form="product" novalidate><input type="hidden" name="id" value="9001">
+        <button
+          type="submit"
+          name="add"
+          class="pl-btn pl-btn-ghost pl-btn-sm"
+          aria-label="Add Foaming Kitchen Cleaner to cart"
+        >
+          <span>Add to cart</span>
+          <div class="loading__spinner hidden">
+            <svg aria-hidden="true" focusable="false" class="spinner" viewBox="0 0 66 66" xmlns="http://www.w3.org/2000/svg">
+              <circle class="path" fill="none" stroke-width="6" cx="33" cy="33" r="30"></circle>
+            </svg>
+          </div>
+        </button></form></product-form></article>
+<article class="pl-glass pl-card pl-rv pl-rv-d1">
+  <div class="pl-card__shot"><div class="pl-media">
+    
+    <img class="pl-img" src="../assets/purelane-art-tap.svg" alt="" loading="lazy" width="200" height="200">
+    
+  </div></div>
+  <h3 class="pl-card__title">Tap & Limescale Remover</h3><div class="pl-rating"><b>★ 4.8</b> · 268 reviews</div><div class="pl-card__pr"><div class="pl-price">
+  <span class="pl-price__now">₹219</span><s class="pl-price__was">₹299</s><em class="pl-price__off">26% off</em></div>
+</div><product-form class="pl-card__form" data-hide-errors="true"><form method="post" action="/cart/add" class="pl-formshim" data-form="product" novalidate><input type="hidden" name="id" value="9002">
+        <button
+          type="submit"
+          name="add"
+          class="pl-btn pl-btn-ghost pl-btn-sm"
+          aria-label="Add Tap &amp; Limescale Remover to cart"
+        >
+          <span>Add to cart</span>
+          <div class="loading__spinner hidden">
+            <svg aria-hidden="true" focusable="false" class="spinner" viewBox="0 0 66 66" xmlns="http://www.w3.org/2000/svg">
+              <circle class="path" fill="none" stroke-width="6" cx="33" cy="33" r="30"></circle>
+            </svg>
+          </div>
+        </button></form></product-form></article>
+<article class="pl-glass pl-card pl-rv pl-rv-d2">
+  <div class="pl-card__shot"><span class="pl-card__pill"><span class="pl-pill">Top rated</span></span><div class="pl-media">
+    
+    <img class="pl-img" src="../assets/purelane-art-floor.svg" alt="" loading="lazy" width="200" height="200">
+    
+  </div></div>
+  <h3 class="pl-card__title">Herbal Floor Cleaner</h3><div class="pl-rating"><b>★ 4.8</b> · 337 reviews</div><div class="pl-card__pr"><div class="pl-price">
+  <span class="pl-price__now">₹249</span><s class="pl-price__was">₹349</s><em class="pl-price__off">28% off</em></div>
+</div><product-form class="pl-card__form" data-hide-errors="true"><form method="post" action="/cart/add" class="pl-formshim" data-form="product" novalidate><input type="hidden" name="id" value="9003">
+        <button
+          type="submit"
+          name="add"
+          class="pl-btn pl-btn-ghost pl-btn-sm"
+          aria-label="Add Herbal Floor Cleaner to cart"
+        >
+          <span>Add to cart</span>
+          <div class="loading__spinner hidden">
+            <svg aria-hidden="true" focusable="false" class="spinner" viewBox="0 0 66 66" xmlns="http://www.w3.org/2000/svg">
+              <circle class="path" fill="none" stroke-width="6" cx="33" cy="33" r="30"></circle>
+            </svg>
+          </div>
+        </button></form></product-form></article>
+<article class="pl-glass pl-card pl-rv pl-rv-d3">
+  <div class="pl-card__shot"><div class="pl-media">
+    
+    <img class="pl-img" src="../assets/purelane-art-toilet.svg" alt="" loading="lazy" width="200" height="200">
+    
+  </div></div>
+  <h3 class="pl-card__title">Non-toxic Toilet Cleaner</h3><div class="pl-rating"><b>★ 4.7</b> · 191 reviews</div><div class="pl-card__pr"><div class="pl-price">
+  <span class="pl-price__now">₹189</span><s class="pl-price__was">₹249</s><em class="pl-price__off">24% off</em></div>
+</div><product-form class="pl-card__form" data-hide-errors="true"><form method="post" action="/cart/add" class="pl-formshim" data-form="product" novalidate><input type="hidden" name="id" value="9004">
+        <button
+          type="submit"
+          name="add"
+          class="pl-btn pl-btn-ghost pl-btn-sm"
+          aria-label="Add Non-toxic Toilet Cleaner to cart"
+        >
+          <span>Add to cart</span>
+          <div class="loading__spinner hidden">
+            <svg aria-hidden="true" focusable="false" class="spinner" viewBox="0 0 66 66" xmlns="http://www.w3.org/2000/svg">
+              <circle class="path" fill="none" stroke-width="6" cx="33" cy="33" r="30"></circle>
+            </svg>
+          </div>
+        </button></form></product-form></article>
+<article class="pl-glass pl-card pl-rv">
+  <div class="pl-card__shot"><span class="pl-card__pill"><span class="pl-pill">Best seller</span></span><div class="pl-media">
+    
+    <img class="pl-img" src="../assets/purelane-art-laundry.svg" alt="" loading="lazy" width="200" height="200">
+    
+  </div></div>
+  <h3 class="pl-card__title">Natural Laundry Detergent</h3><div class="pl-rating"><b>★ 4.9</b> · 528 reviews</div><div class="pl-card__pr"><div class="pl-price">
+  <span class="pl-price__now">₹349</span><s class="pl-price__was">₹499</s><em class="pl-price__off">30% off</em></div>
+</div><product-form class="pl-card__form" data-hide-errors="true"><form method="post" action="/cart/add" class="pl-formshim" data-form="product" novalidate><input type="hidden" name="id" value="9005">
+        <button
+          type="submit"
+          name="add"
+          class="pl-btn pl-btn-ghost pl-btn-sm"
+          aria-label="Add Natural Laundry Detergent to cart"
+        >
+          <span>Add to cart</span>
+          <div class="loading__spinner hidden">
+            <svg aria-hidden="true" focusable="false" class="spinner" viewBox="0 0 66 66" xmlns="http://www.w3.org/2000/svg">
+              <circle class="path" fill="none" stroke-width="6" cx="33" cy="33" r="30"></circle>
+            </svg>
+          </div>
+        </button></form></product-form></article>
+<article class="pl-glass pl-card pl-rv pl-rv-d1">
+  <div class="pl-card__shot"><div class="pl-media">
+    
+    <img class="pl-img" src="../assets/purelane-art-dish.svg" alt="" loading="lazy" width="200" height="200">
+    
+  </div></div>
+  <h3 class="pl-card__title">Organic Dishwash Gel</h3><div class="pl-rating"><b>★ 4.8</b> · 244 reviews</div><div class="pl-card__pr"><div class="pl-price">
+  <span class="pl-price__now">₹179</span><s class="pl-price__was">₹229</s><em class="pl-price__off">21% off</em></div>
+</div><product-form class="pl-card__form" data-hide-errors="true"><form method="post" action="/cart/add" class="pl-formshim" data-form="product" novalidate><input type="hidden" name="id" value="9006">
+        <button
+          type="submit"
+          name="add"
+          class="pl-btn pl-btn-ghost pl-btn-sm"
+          aria-label="Add Organic Dishwash Gel to cart"
+        >
+          <span>Add to cart</span>
+          <div class="loading__spinner hidden">
+            <svg aria-hidden="true" focusable="false" class="spinner" viewBox="0 0 66 66" xmlns="http://www.w3.org/2000/svg">
+              <circle class="path" fill="none" stroke-width="6" cx="33" cy="33" r="30"></circle>
+            </svg>
+          </div>
+        </button></form></product-form></article>
+<article class="pl-glass pl-card pl-rv pl-rv-d2">
+  <div class="pl-card__shot"><span class="pl-card__pill"><span class="pl-pill">New</span></span><div class="pl-media">
+    
+    <img class="pl-img" src="../assets/purelane-art-metal.svg" alt="" loading="lazy" width="200" height="200">
+    
+  </div></div>
+  <h3 class="pl-card__title">Copper & Brass Cleaner</h3><div class="pl-rating"><b>★ 4.7</b> · 156 reviews</div><div class="pl-card__pr"><div class="pl-price">
+  <span class="pl-price__now">₹229</span><s class="pl-price__was">₹299</s><em class="pl-price__off">23% off</em></div>
+</div><product-form class="pl-card__form" data-hide-errors="true"><form method="post" action="/cart/add" class="pl-formshim" data-form="product" novalidate><input type="hidden" name="id" value="9007">
+        <button
+          type="submit"
+          name="add"
+          class="pl-btn pl-btn-ghost pl-btn-sm"
+          aria-label="Add Copper &amp; Brass Cleaner to cart"
+        >
+          <span>Add to cart</span>
+          <div class="loading__spinner hidden">
+            <svg aria-hidden="true" focusable="false" class="spinner" viewBox="0 0 66 66" xmlns="http://www.w3.org/2000/svg">
+              <circle class="path" fill="none" stroke-width="6" cx="33" cy="33" r="30"></circle>
+            </svg>
+          </div>
+        </button></form></product-form></article>
+<article class="pl-glass pl-card pl-rv pl-rv-d3">
+  <div class="pl-card__shot"><div class="pl-media">
+    
+    <img class="pl-img" src="../assets/purelane-art-handwash.svg" alt="" loading="lazy" width="200" height="200">
+    
+  </div></div>
+  <h3 class="pl-card__title">Gentle Liquid Handwash</h3><div class="pl-rating"><b>★ 4.9</b> · 389 reviews</div><div class="pl-card__pr"><div class="pl-price">
+  <span class="pl-price__now">₹149</span><s class="pl-price__was">₹199</s><em class="pl-price__off">25% off</em></div>
+</div><product-form class="pl-card__form" data-hide-errors="true"><form method="post" action="/cart/add" class="pl-formshim" data-form="product" novalidate><input type="hidden" name="id" value="9008">
+        <button
+          type="submit"
+          name="add"
+          class="pl-btn pl-btn-ghost pl-btn-sm"
+          aria-label="Add Gentle Liquid Handwash to cart"
+        >
+          <span>Add to cart</span>
+          <div class="loading__spinner hidden">
+            <svg aria-hidden="true" focusable="false" class="spinner" viewBox="0 0 66 66" xmlns="http://www.w3.org/2000/svg">
+              <circle class="path" fill="none" stroke-width="6" cx="33" cy="33" r="30"></circle>
+            </svg>
+          </div>
+        </button></form></product-form></article>
+</div></div>
+</section>
+
+
+
+
+
+<!-- section: range (purelane-range) -->
+<section
+  id="range"
+  class="pl-section pl-range-sec"
+  data-pl-section="range"
+  data-pl-scene="3"
+  
+>
+  <div class="pl-wrap">
+    <div class="pl-glass pl-range pl-rv">
+      <div class="pl-range-head">
+        <div>
+          <span class="pl-kicker">The full range</span>
+          <h2 class="pl-d2">Every room, one shelf</h2>
+        </div><p class="pl-body-s">Floors, taps, kitchen, laundry, bathroom and hands. Fourteen plant-based formulas that replace every harsh bottle under your sink.</p></div>
+      <div class="pl-stripwrap">
+        <div class="pl-rangerow"><img class="pl-pimg " src="../assets/purelane-art-floor.svg" alt="Herbal floor cleaner" width="200" height="460" loading="lazy" decoding="async">
+<img class="pl-pimg " src="../assets/purelane-art-tap.svg" alt="Tap &amp; limescale remover" width="200" height="460" loading="lazy" decoding="async">
+<img class="pl-pimg " src="../assets/purelane-art-kitchen.svg" alt="Foaming kitchen cleaner" width="200" height="460" loading="lazy" decoding="async">
+<img class="pl-pimg " src="../assets/purelane-art-toilet.svg" alt="Non-toxic toilet cleaner" width="200" height="460" loading="lazy" decoding="async">
+<img class="pl-pimg " src="../assets/purelane-art-laundry.svg" alt="Natural laundry detergent" width="200" height="460" loading="lazy" decoding="async">
+<img class="pl-pimg " src="../assets/purelane-art-dish.svg" alt="Organic dishwash gel" width="200" height="460" loading="lazy" decoding="async">
+<img class="pl-pimg " src="../assets/purelane-art-metal.svg" alt="Copper &amp; brass cleaner" width="200" height="460" loading="lazy" decoding="async">
+<img class="pl-pimg " src="../assets/purelane-art-wm.svg" alt="Washing machine tablets" width="200" height="460" loading="lazy" decoding="async">
+<img class="pl-pimg " src="../assets/purelane-art-handwash.svg" alt="Gentle liquid handwash" width="200" height="460" loading="lazy" decoding="async">
+<img class="pl-pimg " src="../assets/purelane-art-eraser.svg" alt="Magic eraser" width="200" height="460" loading="lazy" decoding="async">
+</div>
+      </div>
+      <p class="pl-striphint">Swipe to see the full shelf</p>
+    </div>
+  </div>
+</section>
+
+
+
+<!-- section: whybundles (purelane-why-bundles) -->
+<section
+  id="whybundles"
+  class="pl-section pl-whybundles"
+  data-pl-section="whybundles"
+  data-pl-scene="4"
+  
+>
+  <div class="pl-wrap">
+    <div class="pl-glass pl-sec-pad pl-rv"><div class="pl-panel-head pl-rv"><span class="pl-kicker">The smarter way to shop</span><h2 class="pl-d2">Why bundles beat buying single</h2></div>
+<div class="pl-wb"><div class="pl-wb-i" >
+            <span class="pl-ci"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v18"/><path d="M16.5 7.2C15.6 6 14 5.4 12 5.4c-2.4 0-4 1.1-4 2.9 0 2 1.7 2.7 4.2 3.3 2.7.6 4.3 1.4 4.3 3.4 0 1.9-1.7 3.1-4.5 3.1-2.2 0-3.8-.7-4.8-2"/></svg>
+</span>
+            <h4>Save up to 45%</h4>
+            <p>Versus buying the same products separately</p>
+          </div><div class="pl-wb-i" >
+            <span class="pl-ci"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3.4"/><path d="m8.4 12.2 2.4 2.4 4.8-5"/></svg>
+</span>
+            <h4>One flat price</h4>
+            <p>No calculators, no comparing carts</p>
+          </div><div class="pl-wb-i" >
+            <span class="pl-ci"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.6 9.7l5.8-.8Z"/></svg>
+</span>
+            <h4>Curated by experts</h4>
+            <p>Products picked to work well together</p>
+          </div><div class="pl-wb-i" >
+            <span class="pl-ci"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.6 16.4V7.2h10.2v9.2"/><path d="M12.8 10.4h4l3.6 3.2v2.8h-7.6"/><circle cx="6.6" cy="18" r="1.9"/><circle cx="16.6" cy="18" r="1.9"/></svg>
+</span>
+            <h4>Free shipping always</h4>
+            <p>Included on every bundle, all India</p>
+          </div></div>
+    </div>
+  </div>
+</section>
+
+
+
+<!-- section: categories (purelane-categories) -->
+<section
+  id="categories"
+  class="pl-section pl-categories"
+  data-pl-section="categories"
+  data-pl-scene="4"
+  
+>
+  <div class="pl-wrap"><div class="pl-panel-head pl-rv"><span class="pl-kicker">Bundle categories</span><h2 class="pl-d2">Find the right bundle for you</h2></div>
+<div class="pl-cats"><a class="pl-glass pl-cat pl-rv" href="#combos" >
+          <span class="pl-ph"><img class="pl-pimg " src="../assets/purelane-art-kitchen.svg" alt="Kitchen bundle" width="200" height="460" loading="lazy" decoding="async">
+</span>
+          <span class="pl-txt">
+            <h4>Kitchen bundle</h4>
+            <p>Grease, dishes & more</p>
+          </span>
+        </a><a class="pl-glass pl-cat pl-rv pl-rv-d1" href="#combos" >
+          <span class="pl-ph"><img class="pl-pimg " src="../assets/purelane-art-toilet.svg" alt="Bathroom bundle" width="200" height="460" loading="lazy" decoding="async">
+</span>
+          <span class="pl-txt">
+            <h4>Bathroom bundle</h4>
+            <p>Deep clean & disinfect</p>
+          </span>
+        </a><a class="pl-glass pl-cat pl-rv pl-rv-d2" href="#combos" >
+          <span class="pl-ph"><img class="pl-pimg " src="../assets/purelane-art-laundry.svg" alt="Laundry bundle" width="200" height="460" loading="lazy" decoding="async">
+</span>
+          <span class="pl-txt">
+            <h4>Laundry bundle</h4>
+            <p>Softer, fresher wash</p>
+          </span>
+        </a><a class="pl-glass pl-cat pl-rv pl-rv-d3" href="#combos" >
+          <span class="pl-ph"><img class="pl-pimg " src="../assets/purelane-art-tap.svg" alt="Hard water bundle" width="200" height="460" loading="lazy" decoding="async">
+</span>
+          <span class="pl-txt">
+            <h4>Hard water bundle</h4>
+            <p>Melt away limescale</p>
+          </span>
+        </a></div>
+  </div>
+</section>
+
+
+
+<!-- section: trust (purelane-trust) -->
+<section
+  class="pl-section pl-trustbar"
+  data-pl-section="trust"
+  data-pl-scene="4"
+  
+>
+  <div class="pl-wrap">
+    <div class="pl-glass pl-trust pl-rv"><div class="pl-trust-i" ><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 21c0-6.5 3.5-11 8-12.5C20 15 16.5 20 12 21Z"/><path d="M12 21C12 14.5 8.5 10 4 8.5 4 15 7.5 20 12 21Z"/></svg>
+<span>Plant derived<br>
+formulas</span>
+        </div><div class="pl-trust-i" ><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8h16v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><path d="M4 8 6.5 3h11L20 8M9.5 12h5"/></svg>
+<span>Recyclable<br>
+packaging</span>
+        </div><div class="pl-trust-i" ><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20s-7-4.4-7-9.4A4.1 4.1 0 0 1 12 8a4.1 4.1 0 0 1 7 2.6c0 5-7 9.4-7 9.4Z"/></svg>
+<span>Safe for<br>
+kids & pets</span>
+        </div><div class="pl-trust-i" ><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.6"/><path d="M3.4 12h17.2M12 3.4c2.4 2.4 3.6 5.4 3.6 8.6S14.4 18.2 12 20.6c-2.4-2.4-3.6-5.4-3.6-8.6S9.6 5.8 12 3.4Z"/></svg>
+<span>Made in<br>
+India</span>
+        </div></div>
+  </div>
+</section>
+
+
+
+<!-- section: signup (purelane-signup) -->
+<section
+  class="pl-section pl-signup-sec"
+  data-pl-section="signup"
+  data-pl-scene="4"
+  
+>
+  <div class="pl-wrap">
+    <div class="pl-glass pl-signup pl-rv"><div class="pl-panel-head pl-rv"><span class="pl-kicker">Join the Purelane Club</span><h2 class="pl-d2">Get ₹100 off your first bundle</h2><p class="pl-lede">Plus first access to new launches and restocks.</p></div>
+<form method="post" action="#" class="pl-formshim" data-form="customer" novalidate><input type="hidden" name="contact[tags]" value="newsletter"><input
+            type="email"
+            name="contact[email]"
+            aria-label="Email address"
+            placeholder="your@email.com"
+            autocomplete="email"
+            required
+          >
+          <button class="pl-btn pl-btn-primary" type="submit">Get my ₹100 off</button></form></div>
+  </div>
+</section>
+
+
+
+</main>
+<div class="pl-sticky">
+  <span class="pl-sticky__lbl">
+    <b>Pick any 3, pay ₹499</b>
+    <span>Free shipping, always</span>
+  </span>
+  <a class="pl-btn pl-btn-primary pl-btn-sm" href="#bundles">Build bundle</a>
+</div>
+
+<footer class="pl-footer" data-pl-section="sitefooter" data-pl-scene="4" >
+  <div class="pl-wrap">
+    <div class="pl-fgrid"><div class="pl-fcol" ><a class="pl-brand" href="/" style="margin-bottom:16px">
+                <span class="pl-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c0-6.5 3.5-11 8-12.5C20 15 16.5 20 12 21Z"/><path d="M12 21C12 14.5 8.5 10 4 8.5 4 15 7.5 20 12 21Z"/><path d="M12 21v-6"/></svg></span>
+                <span class="pl-brand__txt"><span class="pl-n1">Purelane</span><span class="pl-n2">Clean, simply</span></span>
+              </a>
+              <p style="max-width:30ch">Effective cleaning, powered by nature. Made for Indian homes since day one.</p></div><div class="pl-fcol" ><h5>Shop</h5><a href="#shop">Kitchen</a><a href="#shop">Laundry</a><a href="#shop">Bathroom</a><a href="#bundles">Bundles</a><a href="#shop">All products</a></div><div class="pl-fcol" ><h5>About</h5><a href="#shop">Kitchen</a><a href="#shop">Laundry</a><a href="#shop">Bathroom</a><a href="#bundles">Bundles</a><a href="#shop">All products</a></div><div class="pl-fcol" ><h5>Get in touch</h5><div><p>hello@purelane.com</p><p>+91 9930 123 234</p><p>Purelane Eco Products Pvt Ltd</p></div></div></div>
+    <div class="pl-fbot">
+      <span>© 2026 Purelane Eco Products Private Limited</span>
+      <span>Privacy · Terms · Refunds · Contact</span>
+    </div>
+  </div>
+</footer>
+
+
+
+<script src="../assets/purelane-motion.js" defer></script>
+<script src="../assets/purelane-rotator.js" defer></script>
+<script src="../assets/purelane-hero.js" defer></script>
+<script>document.addEventListener('DOMContentLoaded',function(){
+
+});</script>
+</body>
+</html>
