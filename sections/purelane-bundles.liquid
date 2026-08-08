@@ -1,0 +1,189 @@
+{%- comment -%}
+  Purelane · Build-a-box bundles  (storefront anchor #bundles)
+  ---------------------------------------------------------------------------
+  Pricing tiers rendered from theme-editor blocks. Each tier links to a
+  build-a-box product, so price, compare-at and the per-product figure are
+  computed from real product data, while the tag, bullets and CTA label stay
+  fully editable by marketing. Add, remove or reorder tiers without code.
+{%- endcomment -%}
+{%- liquid
+  assign anchor = section.settings.anchor | default: 'bundles' | handle
+-%}
+<section
+  id="{{ anchor }}"
+  class="pl-section pl-bundles"
+  data-pl-section="bundles"
+  {{ section.shopify_attributes }}
+>
+  <div class="pl-wrap">
+    <div class="pl-glass pl-sec-pad pl-rv pl-bundles__head">
+      {%- render 'purelane-section-head',
+        kicker: section.settings.kicker,
+        heading: section.settings.heading,
+        subhead: section.settings.subhead,
+        rule: false
+      -%}
+    </div>
+
+    <div class="pl-tiers">
+      {%- for block in section.blocks -%}
+        {%- assign p = block.settings.product -%}
+        {%- if p == blank -%}{%- continue -%}{%- endif -%}
+        {%- liquid
+          assign comps = p.metafields.custom.components.value
+          assign qty = p.metafields.custom.product_count.value
+          if qty == blank or qty == 0
+            assign qty = comps.size
+          endif
+          assign tag = block.settings.tag | default: p.metafields.custom.flag_text.value
+          assign is_best = block.settings.highlight
+
+          assign per_cents = 0
+          if qty > 0
+            assign per_r = p.price | divided_by: qty | divided_by: 100
+            assign per_cents = per_r | times: 100
+          endif
+
+          assign tdelay = ''
+          if forloop.index0 == 1
+            assign tdelay = ' pl-rv-d1'
+          elsif forloop.index0 == 2
+            assign tdelay = ' pl-rv-d2'
+          endif
+        -%}
+        <article class="pl-glass pl-tier pl-rv{{ tdelay }}{% if is_best %} is-best{% endif %}" {{ block.shopify_attributes }}>
+          {%- if tag != blank -%}<span class="pl-tier__tag">{{ tag }}</span>{%- endif -%}
+          {%- if comps.size > 0 -%}
+            <div class="pl-tier__pix" aria-hidden="true">
+              {%- for c in comps -%}
+                {%- render 'purelane-product-media', product: c, alt: c.title, sizes: '40px', widths: '40, 80, 120' -%}
+              {%- endfor -%}
+            </div>
+          {%- endif -%}
+          <div class="pl-tier__qty">{{ qty }}<small>Products</small></div>
+          <div class="pl-tier__price">
+            {{ p.price | money_without_trailing_zeros }}
+            {%- if p.compare_at_price > p.price -%}<s>{{ p.compare_at_price | money_without_trailing_zeros }}</s>{%- endif -%}
+          </div>
+          {%- if per_cents > 0 -%}
+            <p class="pl-tier__per">Flat {{ per_cents | money_without_trailing_zeros }} per product</p>
+          {%- endif -%}
+          {%- if block.settings.bullets != blank -%}
+            <ul class="pl-tier__list">
+              {%- assign lines = block.settings.bullets | strip | newline_to_br | split: '<br />' -%}
+              {%- for line in lines -%}
+                {%- assign txt = line | strip -%}
+                {%- if txt != blank -%}
+                  <li>{%- render 'purelane-icon', icon: 'check', stroke_width: '2.4' -%}<span>{{ txt }}</span></li>
+                {%- endif -%}
+              {%- endfor -%}
+            </ul>
+          {%- endif -%}
+          <a class="pl-btn {% if is_best %}pl-btn-primary{% else %}pl-btn-ghost{% endif %}" href="{{ p.url }}">
+            {{ block.settings.cta_label | default: 'Build this box' }}
+            {%- if is_best -%}{%- render 'purelane-icon', icon: 'arrow', stroke_width: '2.2' -%}{%- endif -%}
+          </a>
+        </article>
+      {%- else -%}
+        <p class="pl-bundles__empty pl-rv">Add tier blocks and link each to a build-a-box product to display bundles.</p>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+.pl-sec-pad { padding: clamp(26px, 3.4vw, 40px); }
+.pl-bundles__head { margin-bottom: 16px; }
+.pl-bundles__head .pl-panel-head { margin-bottom: 0; }
+
+.pl-tiers { display: grid; gap: 14px; grid-template-columns: 1fr; }
+@media (min-width: 760px) { .pl-tiers { grid-template-columns: repeat(3, 1fr); } }
+
+.pl-tier { padding: 24px 22px; transition: 0.4s var(--pl-ease); }
+.pl-tier:hover { transform: translateY(-5px); }
+.pl-tier.is-best {
+  border-color: rgba(201, 118, 29, 0.46);
+  box-shadow: 0 22px 54px rgba(58, 44, 112, 0.14), 0 0 0 1px rgba(201, 118, 29, 0.24), var(--pl-g-inset);
+}
+.pl-tier__tag {
+  display: inline-block;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  padding: 5px 11px;
+  border-radius: 999px;
+  margin-bottom: 14px;
+  background: rgba(201, 118, 29, 0.14);
+  border: 1px solid rgba(201, 118, 29, 0.34);
+  color: var(--pl-green);
+}
+.pl-tier__pix { display: flex; gap: 6px; justify-content: center; margin-bottom: 14px; }
+.pl-tier__pix .pl-media { height: 58px; width: 40px; }
+.pl-tier__qty { font-family: var(--pl-font-display); font-weight: 800; font-size: 52px; line-height: 0.9; color: var(--pl-surface); letter-spacing: -0.03em; }
+.pl-tier__qty small { font-size: 14px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--pl-paper-3); display: block; margin-top: 6px; }
+.pl-tier__price { font-family: var(--pl-font-display); font-weight: 700; font-size: 27px; color: var(--pl-accent); margin: 16px 0 4px; }
+.pl-tier__price s { font-size: 14px; color: var(--pl-paper-3); font-weight: 500; margin-left: 8px; }
+.pl-tier__per { font-size: 12px; color: var(--pl-paper-2); margin: 0; }
+.pl-tier__list { list-style: none; margin: 16px 0 20px; padding: 0; display: grid; gap: 8px; }
+.pl-tier__list li { display: flex; gap: 9px; font-size: 13px; color: var(--pl-paper-2); }
+.pl-tier__list li svg { width: 14px; height: 14px; color: var(--pl-green); flex: 0 0 auto; margin-top: 4px; }
+.pl-tier .pl-btn { width: 100%; }
+.pl-bundles__empty { text-align: center; color: var(--pl-paper-2); }
+
+@media (max-width: 760px) {
+  .pl-tier__qty { font-size: 44px; }
+  .pl-sec-pad { padding: 22px 18px; }
+}
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Purelane · Bundles",
+  "tag": "section",
+  "class": "pl-section-bundles",
+  "settings": [
+    { "type": "header", "content": "Header" },
+    { "type": "text", "id": "kicker", "label": "Kicker", "default": "Build your bundle" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "One box. Every room." },
+    {
+      "type": "textarea",
+      "id": "subhead",
+      "label": "Subheading",
+      "default": "Mix and match across kitchen, laundry, home and skin. One flat price, no code needed, free shipping either way."
+    },
+    { "type": "header", "content": "Advanced" },
+    {
+      "type": "text",
+      "id": "anchor",
+      "label": "Anchor ID",
+      "default": "bundles",
+      "info": "Used for on-page navigation links such as #bundles."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "tier",
+      "name": "Tier",
+      "settings": [
+        { "type": "product", "id": "product", "label": "Build-a-box product", "info": "Price, compare-at and per-product are read from this product." },
+        { "type": "text", "id": "tag", "label": "Tag", "info": "Defaults to the product's flag metafield." },
+        { "type": "checkbox", "id": "highlight", "label": "Highlight as most popular", "default": false },
+        { "type": "textarea", "id": "bullets", "label": "Bullets", "info": "One bullet per line." },
+        { "type": "text", "id": "cta_label", "label": "Button label", "default": "Build this box" }
+      ]
+    }
+  ],
+  "max_blocks": 4,
+  "presets": [
+    {
+      "name": "Purelane · Bundles",
+      "blocks": [
+        { "type": "tier", "settings": { "tag": "Starter", "bullets": "Pick any two products\nFree shipping across India" } },
+        { "type": "tier", "settings": { "tag": "Most popular", "highlight": true, "bullets": "Pick any three products\nCovers kitchen and laundry\nFree shipping across India" } },
+        { "type": "tier", "settings": { "tag": "Whole home", "bullets": "Pick any five products\nEvery room in one order\nFree shipping across India" } }
+      ]
+    }
+  ]
+}
+{% endschema %}
