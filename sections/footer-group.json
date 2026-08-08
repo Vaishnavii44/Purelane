@@ -3,23 +3,15 @@
   "type": "footer",
   "sections": {
     "footer": {
-      "type": "footer",
-      "blocks": {},
-      "block_order": [],
-      "settings": {
-        "color_scheme": "scheme-1",
-        "newsletter_enable": true,
-        "newsletter_heading": "Subscribe to our emails",
-        "enable_follow_on_shop": true,
-        "show_social": true,
-        "enable_country_selector": true,
-        "enable_language_selector": true,
-        "payment_enable": true,
-        "show_policy": true,
-        "margin_top": 0,
-        "padding_top": 36,
-        "padding_bottom": 36
-      }
+      "type": "purelane-footer",
+      "blocks": {
+        "brand": { "type": "brand", "settings": { "brand": "Purelane", "tagline": "Clean, simply", "text": "Effective cleaning, powered by nature. Made for Indian homes since day one." } },
+        "shop": { "type": "menu", "settings": { "heading": "Shop", "menu": "footer" } },
+        "about": { "type": "menu", "settings": { "heading": "About", "menu": "footer" } },
+        "contact": { "type": "text", "settings": { "heading": "Get in touch", "text": "<p>hello@purelane.com</p><p>+91 9930 123 234</p><p>Purelane Eco Products Pvt Ltd</p>" } }
+      },
+      "block_order": ["brand", "shop", "about", "contact"],
+      "settings": { "legal": " Purelane Eco Products Private Limited", "links_text": "Privacy · Terms · Refunds · Contact" }
     }
   },
   "order": [

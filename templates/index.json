@@ -11,7 +11,7 @@
         "slide_3": { "type": "slide", "settings": { "art_a": "tbtl", "art_b": "mbtl", "art_c": "kbtl", "label": "Any 3 products", "price": "₹499", "compare": "₹897", "save": "Save ₹398" } }
       },
       "block_order": ["badge_1", "badge_2", "badge_3", "slide_1", "slide_2", "slide_3"],
-      "settings": { "heading": "Clean\nThat", "accent": "Lasts", "lede": "Homecare that works on the toughest grime, made from plants. Kind to your home, your family and the world outside it.", "cta1_label": "Shop now", "cta1_url": "#shop", "cta2_label": "See combos", "cta2_url": "#combos", "interval": 3800, "scene": 1 }
+      "settings": { "heading": "Clean\nThat", "accent": "Lasts", "lede": "Homecare that works on the toughest grime, made from plants. Kind to your home, your family and the world outside it.", "cta1_label": "Shop now", "cta1_url": "#shop", "cta2_label": "See combos", "cta2_url": "#combos", "interval": 3800, "scene": 1, "anchor": "top" }
     },
     "reviews": {
       "type": "purelane-reviews",

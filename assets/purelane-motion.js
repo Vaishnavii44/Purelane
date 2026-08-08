@@ -130,10 +130,35 @@
   }
   P.refreshScenes = function () { if (P._scenePick) P._scenePick(); };
 
+  /* Highlight the progress-rail dot for the section in view. */
+  function initRail() {
+    var rail = document.querySelector('[data-pl-rail]');
+    if (!rail) return;
+    var links = [].slice.call(rail.querySelectorAll('a'));
+    var ticking = false;
+    function sync() {
+      ticking = false;
+      var y = window.scrollY || window.pageYOffset || 0;
+      var mid = y + (window.innerHeight || 0) * 0.42;
+      var idx = 0;
+      links.forEach(function (a, i) {
+        var href = a.getAttribute('href');
+        var t = href && href !== '#top' ? document.querySelector(href) : document.body;
+        if (t) { var top = t.getBoundingClientRect().top + y; if (top <= mid) idx = i; }
+      });
+      links.forEach(function (a, i) { a.classList.toggle('is-on', i === idx); });
+    }
+    function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(sync); } }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    sync();
+  }
+
   function boot() {
     document.querySelectorAll('[data-pl-section]').forEach(initSection);
     reveal(document);
     initScenes();
+    initRail();
   }
 
   if (document.readyState === 'loading') {

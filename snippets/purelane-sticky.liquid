@@ -1,0 +1,10 @@
+{%- comment -%}
+  Purelane · Sticky mobile CTA. Shown below 960px.
+{%- endcomment -%}
+<div class="pl-sticky">
+  <span class="pl-sticky__lbl">
+    <b>{{ settings.sticky_title | default: 'Pick any 3, pay ₹499' }}</b>
+    <span>{{ settings.sticky_note | default: 'Free shipping, always' }}</span>
+  </span>
+  <a class="pl-btn pl-btn-primary pl-btn-sm" href="{{ settings.sticky_url | default: '#bundles' }}">{{ settings.sticky_cta | default: 'Build bundle' }}</a>
+</div>

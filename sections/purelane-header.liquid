@@ -1,0 +1,61 @@
+{%- comment -%}
+  Purelane · Header (navpill). Replaces Dawn's header. Brand + menu + tools;
+  the cart icon opens Dawn's cart drawer when present.
+{%- endcomment -%}
+<header class="pl-siteheader" data-pl-section="siteheader" {{ section.shopify_attributes }}>
+  <div class="pl-glass pl-navpill">
+    <a class="pl-brand" href="{{ routes.root_url }}" aria-label="{{ section.settings.brand | default: shop.name }} home">
+      <span class="pl-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 20.5 8v8L12 21 3.5 16V8L12 3Z"/><path d="M12 12 20.5 8M12 12v9M12 12 3.5 8"/></svg>
+      </span>
+      <span class="pl-brand__txt">
+        <span class="pl-n1">{{ section.settings.brand | default: shop.name }}</span>
+        {%- if section.settings.tagline != blank -%}<span class="pl-n2">{{ section.settings.tagline }}</span>{%- endif -%}
+      </span>
+    </a>
+
+    {%- if section.settings.menu != blank -%}
+      <nav class="pl-navlinks" aria-label="Main">
+        {%- for link in section.settings.menu.links -%}
+          <a href="{{ link.url }}">{{ link.title }}</a>
+        {%- endfor -%}
+      </nav>
+    {%- endif -%}
+
+    <div class="pl-navtools">
+      <a class="pl-ico pl-ico--hide-s" href="{{ routes.search_url }}" aria-label="Search">
+        {%- render 'purelane-icon', icon: 'search', stroke_width: '1.7' -%}
+      </a>
+      <a class="pl-ico pl-ico--hide-s" href="{% if shop.customer_accounts_enabled %}{{ routes.account_url }}{% else %}{{ routes.account_login_url }}{% endif %}" aria-label="Account">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c0-3.6 3.1-5.6 7-5.6s7 2 7 5.6"/></svg>
+      </a>
+      <a class="pl-ico" href="{{ routes.cart_url }}" aria-label="Cart, {{ cart.item_count }} items" data-pl-cart>
+        {%- render 'purelane-icon', icon: 'cart', stroke_width: '1.7' -%}
+        <span class="pl-cartdot" data-pl-cart-count>{{ cart.item_count }}</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+{%- comment -%} Open the cart drawer instead of navigating, when it exists. {%- endcomment -%}
+<script>
+  (function () {
+    document.addEventListener('click', function (e) {
+      var link = e.target.closest('[data-pl-cart]');
+      if (!link) return;
+      var drawer = document.querySelector('cart-drawer');
+      if (drawer && typeof drawer.open === 'function') { e.preventDefault(); drawer.open(link); }
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Purelane · Header",
+  "settings": [
+    { "type": "text", "id": "brand", "label": "Brand name", "default": "Purelane" },
+    { "type": "text", "id": "tagline", "label": "Tagline", "default": "Clean, simply" },
+    { "type": "link_list", "id": "menu", "label": "Menu", "default": "main-menu" }
+  ]
+}
+{% endschema %}

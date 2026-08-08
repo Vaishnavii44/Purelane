@@ -334,7 +334,11 @@
   </head>
 
   <body class="gradient{% if settings.animations_hover_elements != 'none' %} animate--hover-{{ settings.animations_hover_elements }}{% endif %}">
-    {%- if request.page_type == 'index' -%}{%- render 'purelane-background' -%}{%- endif -%}
+    {%- if request.page_type == 'index' -%}
+      {%- render 'purelane-background' -%}
+      {%- render 'purelane-rail' -%}
+      {%- render 'purelane-sticky' -%}
+    {%- endif -%}
     <a class="skip-to-content-link button visually-hidden" href="#MainContent">
       {{ 'accessibility.skip_to_text' | t }}
     </a>
