@@ -1,99 +1,222 @@
-# Dawn
+# Purelane — Shopify theme
 
-[![Build status](https://github.com/shopify/dawn/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Shopify/dawn/actions/workflows/ci.yml?query=branch%3Amain)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?color=informational)](/.github/CONTRIBUTING.md)
+Production Shopify sections for **Purelane**, a plant-powered homecare brand, built on
+[Shopify Dawn](README-dawn.md) (v15.5.0). The interactive homepage prototype
+(`purelane-homepage.html`) has been rebuilt as real, merchant-editable Online Store 2.0
+sections that a marketing team can run from the theme editor — no developer required.
 
-[Getting started](#getting-started) |
-[Staying up to date with Dawn changes](#staying-up-to-date-with-dawn-changes) |
-[Developer tools](#developer-tools) |
-[Contributing](#contributing) |
-[Code of conduct](#code-of-conduct) |
-[Theme Store submission](#theme-store-submission) |
-[License](#license)
+---
 
-Dawn represents a HTML-first, JavaScript-only-as-needed approach to theme development. It's Shopify's first source available theme with performance, flexibility, and [Online Store 2.0 features](https://www.shopify.com/partners/blog/shopify-online-store) built-in and acts as a reference for building Shopify themes.
+## Live preview
 
-* **Web-native in its purest form:** Themes run on the [evergreen web](https://www.w3.org/2001/tag/doc/evergreen-web/). We leverage the latest web browsers to their fullest, while maintaining support for the older ones through progressive enhancement—not polyfills.
-* **Lean, fast, and reliable:** Functionality and design defaults to “no” until it meets this requirement. Code ships on quality. Themes must be built with purpose. They shouldn’t support each and every feature in Shopify.
-* **Server-rendered:** HTML must be rendered by Shopify servers using Liquid. Business logic and platform primitives such as translations and money formatting don’t belong on the client. Async and on-demand rendering of parts of the page is OK, but we do it sparingly as a progressive enhancement.
-* **Functional, not pixel-perfect:** The Web doesn’t require each page to be rendered pixel-perfect by each browser engine. Using semantic markup, progressive enhancement, and clever design, we ensure that themes remain functional regardless of the browser.
+| | |
+|---|---|
+| **Storefront** | https://purelane-wjfcjwto.myshopify.com |
+| **Preview password** | `towzow` |
+| **Admin** | https://admin.shopify.com/store/purelane-wjfcjwto |
+| **Currency** | Indian Rupee (INR ₹) |
 
-You can find a more detailed version of our theme code principles in the [contribution guide](https://github.com/Shopify/dawn/blob/main/.github/CONTRIBUTING.md#theme-code-principles).
+> The store data (products, bundles, reviews, collections) is created by the seed script in
+> [`setup/seed.mjs`](setup/seed.mjs). See [Seeding the store](#seeding-the-store).
 
-## Getting started
-We recommend using Dawn as a starting point for theme development. [Learn more on Shopify.dev](https://shopify.dev/themes/getting-started/create).
+---
 
-> If you're building a theme for the Shopify Theme Store, then you can use Dawn as a starting point. However, the theme that you submit needs to be [substantively different from Dawn](https://shopify.dev/themes/store/requirements#uniqueness) so that it provides added value for merchants. Learn about the [ways that you can use Dawn](https://shopify.dev/themes/tools/dawn#ways-to-use-dawn).
+## What was built
 
-Please note that the main branch may include code for features not yet released. The "stable" version of Dawn is available in the theme store.
+Five production sections, each faithful to the prototype and fully configurable in the theme
+editor. The first five are the required deliverables; everything is namespaced `purelane-` /
+`pl-` so it never collides with stock Dawn.
 
-## Staying up to date with Dawn changes
+| Prototype block | Section file | Editor name | Anchor |
+|---|---|---|---|
+| Hero carousel (1 → 2 → 3 products) | [`sections/purelane-hero.liquid`](sections/purelane-hero.liquid) | Purelane · Hero | — |
+| Bestsellers grid | [`sections/purelane-product-grid.liquid`](sections/purelane-product-grid.liquid) | Purelane · Shop grid | `#shop` |
+| Best-selling combos rail | [`sections/purelane-combos.liquid`](sections/purelane-combos.liquid) | Purelane · Combos | `#combos` |
+| Build-a-box bundle tiers | [`sections/purelane-bundles.liquid`](sections/purelane-bundles.liquid) | Purelane · Bundles | `#bundles` |
+| Reviews marquee | [`sections/purelane-reviews.liquid`](sections/purelane-reviews.liquid) | Purelane · Reviews | `#reviews` |
 
-Say you're building a new theme off Dawn but you still want to be able to pull in the latest changes, you can add a remote `upstream` pointing to this Dawn repository.
+The composed homepage lives in [`templates/index.json`](templates/index.json).
+A component QA harness is available at [`sections/purelane-lab.liquid`](sections/purelane-lab.liquid)
+via the `page.pl-lab` template.
 
-1. Navigate to your local theme folder.
-2. Verify the list of remotes and validate that you have both an `origin` and `upstream`:
-```sh
-git remote -v
+---
+
+## Architecture
+
 ```
-3. If you don't see an `upstream`, you can add one that points to Shopify's Dawn repository:
-```sh
-git remote add upstream https://github.com/Shopify/dawn.git
+assets/
+  purelane-tokens.css        Design system: CSS variables, type scale, glass,
+                             buttons, cards, reveal utilities, reduced-motion.
+  purelane-motion.js         Reveal-on-scroll + section lifecycle registry that
+                             survives theme-editor reloads (shopify:section:*).
+  purelane-hero.js           Hero carousel behaviour (registered with the runtime).
+  purelane-art-*.svg         14 decoded bottle illustrations used by the hero.
+snippets/
+  purelane-icon.liquid       Inline SVG icon set (leaf, shield, check, arrow …).
+  purelane-price.liquid      Price + compare-at + % off / save amount.
+  purelane-rating.liquid     "★ 4.8 · 237 reviews" from product metafields.
+  purelane-badge.liquid      Pill / flag / save badge.
+  purelane-product-media.liquid   Responsive image_tag with no-image fallback tile.
+  purelane-product-card.liquid    Glass card + AJAX add-to-cart (<product-form>).
+  purelane-combo-card.liquid      Bundle "tray" card with component stack.
+  purelane-review-card.liquid     One review card for the marquee.
+  purelane-section-head.liquid    Shared kicker + heading + leaf-rule header.
+  purelane-hero-bottle.liquid     One hero bottle illustration.
+sections/                    The five sections above + purelane-lab.
+templates/
+  index.json                 The Purelane homepage.
+  page.pl-lab.json           Component lab page.
+setup/                       Data model + seed script (see below).
 ```
-4. Pull in the latest Dawn changes into your repository:
-```sh
-git fetch upstream
-git pull upstream main
-```
 
-## Developer tools
+### Design system
 
-There are a number of really useful tools that the Shopify Themes team uses during development. Dawn is already set up to work with these tools.
+All visual language is centralised in `assets/purelane-tokens.css`:
 
-### Shopify CLI
+- **Tokens** — `--pl-ink` (page), `--pl-paper*` (text), `--pl-accent` (terracotta),
+  `--pl-green` / `--pl-green-2` (leaf greens), `--pl-teal-*` (buttons), radii, max-width,
+  section rhythm and easing.
+- **Scope + reset** — every section wraps content in `.pl-section`, so styles never leak
+  into (or out of) stock Dawn.
+- **Reveal** — `.pl-rv` elements fade/slide in once; `prefers-reduced-motion` disables all
+  motion.
 
-[Shopify CLI](https://github.com/Shopify/shopify-cli) helps you build Shopify themes faster and is used to automate and enhance your local development workflow. It comes bundled with a suite of commands for developing Shopify themes—everything from working with themes on a Shopify store (e.g. creating, publishing, deleting themes) or launching a development server for local theme development.
+### Motion & the theme editor
 
-You can follow this [quick start guide for theme developers](https://shopify.dev/docs/themes/tools/cli) to get started.
+`purelane-motion.js` exposes `window.Purelane` with a tiny registry. A section opts in with
+`data-pl-section="name"` and (if it needs behaviour) `Purelane.register('name', initFn)`.
+The runtime listens to `shopify:section:load/unload/select` and `shopify:block:select`, so
+interactive sections (the hero carousel) re-initialise and tear down cleanly while a merchant
+edits them. Reveal-on-scroll is applied per section, so newly-loaded sections animate too.
 
-### Theme Check
+---
 
-We recommend using [Theme Check](https://github.com/shopify/theme-check) as a way to validate and lint your Shopify themes.
+## Data model ("solve it properly")
 
-We've added Theme Check to Dawn's [list of VS Code extensions](/.vscode/extensions.json) so if you're using Visual Studio Code as your code editor of choice, you'll be prompted to install the [Theme Check VS Code](https://marketplace.visualstudio.com/items?itemName=Shopify.theme-check-vscode) extension upon opening VS Code after you've forked and cloned Dawn.
+Ratings, reviews and bundle composition are modelled with real Shopify primitives, not
+hard-coded markup. Full definitions and value tables are in
+[`setup/definitions.md`](setup/definitions.md).
 
-You can also run it from a terminal with the following Shopify CLI command:
+- **Product metafields** (`custom.*`): `rating`, `review_count`, `benefit`, `volume`,
+  `components` (product list), `component_benefits` (list), `product_count`, `flag_text`,
+  `highlight`, and an optional `badge`.
+- **`review` metaobject**: `rating`, `title`, `body`, `author`, `product`, `verified` —
+  published to the storefront and read by the reviews marquee.
+- **Collections**: `bestsellers` (manual), `combos` (smart, tag `Combo`), `build-a-box`
+  (smart, tag `Build-a-box`).
+- **Save amounts** are computed from `compare_at_price − price`; per-product bundle pricing is
+  computed from the linked build-a-box product.
+
+The seed also creates the required edge cases: a **sold-out** product, a **no-image** product
+(renders the leaf fallback tile), and a **very long title** product.
+
+---
+
+## Running the theme locally
+
+Prerequisites: Node 18+, the [Shopify CLI](https://shopify.dev/docs/themes/tools/cli).
 
 ```bash
-shopify theme check
+# from the repo root
+npx @shopify/cli theme dev --store purelane-wjfcjwto.myshopify.com
 ```
 
-### Continuous Integration
+Validate before committing:
 
-Dawn uses [GitHub Actions](https://github.com/features/actions) to maintain the quality of the theme. [This is a starting point](https://github.com/Shopify/dawn/blob/main/.github/workflows/ci.yml) and what we suggest to use in order to ensure you're building better themes. Feel free to build off of it!
+```bash
+npx @shopify/cli theme check
+```
 
-#### Shopify/lighthouse-ci-action
+Deploy to the store:
 
-We love fast websites! Which is why we created [Shopify/lighthouse-ci-action](https://github.com/Shopify/lighthouse-ci-action). This runs a series of [Google Lighthouse](https://developers.google.com/web/tools/lighthouse) audits for the home, product and collections pages on a store to ensure code that gets added doesn't degrade storefront performance over time.
+```bash
+npx @shopify/cli theme push --store purelane-wjfcjwto.myshopify.com
+```
 
-#### Shopify/theme-check-action
+---
 
-Dawn runs [Theme Check](#Theme-Check) on every commit via [Shopify/theme-check-action](https://github.com/Shopify/theme-check-action).
+## Seeding the store
 
-## Contributing
+The store content is created idempotently via the Admin GraphQL API.
 
-Want to make commerce better for everyone by contributing to Dawn? We'd love your help! Please read our [contributing guide](https://github.com/Shopify/dawn/blob/main/.github/CONTRIBUTING.md) to learn about our development process, how to propose bug fixes and improvements, and how to build for Dawn.
+1. In the store admin, create a **custom app** (Settings → Apps and sales channels →
+   Develop apps) and grant Admin API scopes:
+   `read/write_products`, `read/write_publications`, `read/write_metaobjects`,
+   `read/write_metaobject_definitions`, `read/write_inventory`.
+2. Install it and copy the **Admin API access token**.
+3. Put it in a local, git-ignored `.env` (never commit or paste it anywhere shared):
+   ```
+   SHOPIFY_STORE=purelane-wjfcjwto.myshopify.com
+   SHOPIFY_ADMIN_TOKEN=shpat_xxxxxxxxxxxxxxxx
+   SHOPIFY_API_VERSION=2025-07
+   ```
+4. Run it:
+   ```bash
+   node --env-file=.env setup/seed.mjs
+   ```
 
-## Code of conduct
+The script is safe to re-run — existing products (by handle) and definitions are skipped.
+CSV fallbacks (`setup/purelane-products.csv`, `setup/purelane-bundles.csv`) are provided for
+manual import if you prefer the admin importer.
 
-All developers who wish to contribute through code or issues, please first read our [Code of Conduct](https://github.com/Shopify/dawn/blob/main/.github/CODE_OF_CONDUCT.md).
+---
 
-## Theme Store submission
+## Editing guide for the marketing team
 
-The [Shopify Theme Store](https://themes.shopify.com/) is the place where Shopify merchants find the themes that they'll use to showcase and support their business. As a theme partner, you can create themes for the Shopify Theme Store and reach an international audience of an ever-growing number of entrepreneurs.
+Everything below is editable in **Online Store → Themes → Customize** with no code.
 
-Ensure that you follow the list of [theme store requirements](https://shopify.dev/themes/store/requirements) if you're interested in becoming a [Shopify Theme Partner](https://themes.shopify.com/services/themes/guidelines) and building themes for the Shopify platform.
+- **Hero** — edit the heading/accent/lede and buttons; add or reorder **promise badges** and
+  **carousel slides** (choose bottles, set the price-tag label/price/compare/saving); tune the
+  autoplay interval.
+- **Shop grid** — pick the collection, number of products (2–12), desktop columns (2–4),
+  header copy, ratings on/off. Add-to-cart opens the cart drawer.
+- **Combos** — pick the combos collection, product count, header copy, swipe cue and note.
+- **Bundles** — add a **tier** per box, link each to a build-a-box product (price and the
+  per-product figure come from real data), and edit the tag, bullets and button label.
+- **Reviews** — edit the aggregate copy and scroll speed; content comes from the `review`
+  metaobjects (Content → Metaobjects).
 
-## License
+---
 
-Copyright (c) 2021-present Shopify Inc. See [LICENSE](/LICENSE.md) for further details.
+## Prototype issues found & addressed
+
+The prototype was analysed in depth (`../CODE-ANALYSIS.md`). Notable fixes carried into the
+production build:
+
+- **Shop cards had no desktop height** and could collapse — the production grid drives card
+  height from the media aspect ratio.
+- **Global IIFE with no theme-editor lifecycle** — replaced with a registry that survives
+  `shopify:section:*` events.
+- **Duplicated review cards were not hidden from assistive tech** — the marquee's duplicate
+  set uses `display:contents` + `aria-hidden`, so each review is announced once.
+- **Inconsistent currency formatting** (`₹1,495` vs `₹1495`) — all prices use Shopify money
+  filters.
+- **Dead PDP/voices CSS and broken nav anchors** — dropped; anchors point at the real
+  sections (`#shop`, `#combos`, `#bundles`, `#reviews`).
+
+---
+
+## Accessibility & performance
+
+- `prefers-reduced-motion` disables the hero autoplay, reveal animations and the reviews
+  marquee (which becomes a scrollable rail).
+- Carousels are keyboard operable (dot buttons + arrow keys); scroll rails are focusable.
+- Decorative art is `aria-hidden`; the accessible content is the real text (price tags,
+  review copy).
+- No heavy filter/turbulence backgrounds were ported from the prototype; illustrations are
+  small static SVG assets served with `asset_url`.
+- `npx @shopify/cli theme check` reports **0 errors** across the theme; the only remaining
+  warnings are pre-existing in stock Dawn files.
+
+---
+
+## How AI was used
+
+See [`AI-WORKFLOW.md`](AI-WORKFLOW.md) for the full workflow, prompts and guardrails.
+
+---
+
+## Credits & license
+
+Built on [Shopify Dawn](README-dawn.md), MIT licensed (see [`LICENSE.md`](LICENSE.md)).
+All `purelane-*` / `pl-*` code in this repository is original work for this project.
