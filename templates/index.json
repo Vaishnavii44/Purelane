@@ -1,75 +1,97 @@
 {
   "sections": {
-    "image_banner": {
-      "type": "image-banner",
+    "hero": {
+      "type": "purelane-hero",
       "blocks": {
-        "heading": {
-          "type": "heading",
-          "settings": {
-            "heading": "Browse our latest products",
-            "heading_size": "h0"
-          }
+        "badge_1": { "type": "badge", "settings": { "icon": "leaf", "text": "Plant powered" } },
+        "badge_2": { "type": "badge", "settings": { "icon": "shield", "text": "Safe for kids & pets" } },
+        "badge_3": { "type": "badge", "settings": { "icon": "noharsh", "text": "Zero harsh chemicals" } },
+        "slide_1": {
+          "type": "slide",
+          "settings": { "art_a": "kbtl", "art_b": "none", "art_c": "none", "label": "Single bottle", "price": "₹200", "compare": "₹299", "save": "33% off" }
         },
-        "button": {
-          "type": "buttons",
-          "settings": {
-            "button_label_1": "Shop all",
-            "button_link_1": "shopify://collections/all",
-            "button_style_secondary_1": true,
-            "button_label_2": "",
-            "button_link_2": "",
-            "button_style_secondary_2": false
-          }
+        "slide_2": {
+          "type": "slide",
+          "settings": { "art_a": "tbtl", "art_b": "kbtl", "art_c": "none", "label": "Any 2 products", "price": "₹349", "compare": "₹598", "save": "Save ₹249" }
+        },
+        "slide_3": {
+          "type": "slide",
+          "settings": { "art_a": "tbtl", "art_b": "mbtl", "art_c": "kbtl", "label": "Any 3 products", "price": "₹499", "compare": "₹897", "save": "Save ₹398" }
         }
       },
-      "block_order": [
-        "heading",
-        "button"
-      ],
+      "block_order": ["badge_1", "badge_2", "badge_3", "slide_1", "slide_2", "slide_3"],
       "settings": {
-        "image_overlay_opacity": 40,
-        "image_height": "large",
-        "desktop_content_position": "bottom-center",
-        "show_text_box": false,
-        "image_behavior": "none",
-        "desktop_content_alignment": "center",
-        "color_scheme": "scheme-3",
-        "mobile_content_alignment": "center",
-        "stack_images_on_mobile": false,
-        "show_text_below": false
+        "heading": "Clean\nThat",
+        "accent": "Lasts",
+        "lede": "Homecare that works on the toughest grime, made from plants. Kind to your home, your family and the world outside it.",
+        "cta1_label": "Shop now",
+        "cta1_url": "#shop",
+        "cta2_label": "See combos",
+        "cta2_url": "#combos",
+        "interval": 3800
       }
     },
-    "featured_collection": {
-      "type": "featured-collection",
+    "shop": {
+      "type": "purelane-product-grid",
       "settings": {
-        "title": "Featured products",
-        "heading_size": "h2",
-        "description": "",
-        "show_description": false,
-        "description_style": "body",
-        "collection": "all",
-        "products_to_show": 8,
-        "columns_desktop": 4,
-        "color_scheme": "scheme-1",
-        "full_width": false,
-        "show_view_all": true,
-        "view_all_style": "solid",
-        "enable_desktop_slider": false,
-        "swipe_on_mobile": false,
-        "image_ratio": "adapt",
-        "image_shape": "default",
-        "show_secondary_image": true,
-        "show_vendor": false,
-        "show_rating": false,
-        "quick_add": "none",
-        "columns_mobile": "2",
-        "padding_top": 44,
-        "padding_bottom": 36
+        "kicker": "Bestsellers",
+        "heading": "Loved by 30,000 homes",
+        "collection": "bestsellers",
+        "count": 8,
+        "columns": "4",
+        "show_rating": true,
+        "anchor": "shop"
+      }
+    },
+    "combos": {
+      "type": "purelane-combos",
+      "settings": {
+        "kicker": "Pre-built to save you money",
+        "heading": "Best selling combos",
+        "subhead": "Swipe through the boxes people order most. Each one is already priced below buying the same products on their own.",
+        "collection": "combos",
+        "count": 6,
+        "swipe_hint": "Swipe for more combos",
+        "note": "Tapping \"Shop bundle\" opens the product with these items included. You can still swap anything before you pay.",
+        "anchor": "combos"
+      }
+    },
+    "bundles": {
+      "type": "purelane-bundles",
+      "blocks": {
+        "tier_1": {
+          "type": "tier",
+          "settings": { "product": "starter-box-any-2", "tag": "Starter", "highlight": false, "bullets": "Pick any two products\nFree shipping across India", "cta_label": "Build this box" }
+        },
+        "tier_2": {
+          "type": "tier",
+          "settings": { "product": "popular-box-any-3", "tag": "Most popular", "highlight": true, "bullets": "Pick any three products\nCovers kitchen and laundry\nFree shipping across India", "cta_label": "Build this box" }
+        },
+        "tier_3": {
+          "type": "tier",
+          "settings": { "product": "whole-home-box-any-5", "tag": "Whole home", "highlight": false, "bullets": "Pick any five products\nEvery room in one order\nFree shipping across India", "cta_label": "Build this box" }
+        }
+      },
+      "block_order": ["tier_1", "tier_2", "tier_3"],
+      "settings": {
+        "kicker": "Build your bundle",
+        "heading": "One box. Every room.",
+        "subhead": "Mix and match across kitchen, laundry, home and skin. One flat price, no code needed, free shipping either way.",
+        "anchor": "bundles"
+      }
+    },
+    "reviews": {
+      "type": "purelane-reviews",
+      "settings": {
+        "kicker": "That's what they said",
+        "agg_rating": "4.8",
+        "agg_text": "from 8,000+ reviews",
+        "loved_text": "Loved by 12 lakh+ homes",
+        "count": 12,
+        "speed": 52,
+        "anchor": "reviews"
       }
     }
   },
-  "order": [
-    "image_banner",
-    "featured_collection"
-  ]
+  "order": ["hero", "shop", "combos", "bundles", "reviews"]
 }
