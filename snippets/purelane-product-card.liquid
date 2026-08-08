@@ -1,0 +1,49 @@
+{%- comment -%}
+  Purelane product card (shop grid + reused elsewhere).
+  Params:
+    product      (required)
+    show_rating  (optional, default true)
+    sizes        (optional)
+  Badge comes from custom.badge metafield, else a known product tag
+  (Best seller / Top rated / New). Add-to-cart posts to /cart/add; sold-out disables.
+{%- endcomment -%}
+{%- liquid
+  assign show_rate = show_rating
+  if show_rate == nil
+    assign show_rate = true
+  endif
+  assign card_sizes = sizes | default: '(min-width: 860px) 22vw, 45vw'
+
+  assign badge_text = product.metafields.custom.badge.value
+  if badge_text == blank
+    for tag in product.tags
+      if tag == 'Best seller' or tag == 'Top rated' or tag == 'New'
+        assign badge_text = tag
+        break
+      endif
+    endfor
+  endif
+-%}
+<article class="pl-glass pl-card pl-rv">
+  <div class="pl-card__shot">
+    {%- if badge_text != blank -%}
+      <span class="pl-card__pill">{%- render 'purelane-badge', text: badge_text, type: 'pill' -%}</span>
+    {%- endif -%}
+    {%- render 'purelane-product-media', product: product, alt: product.title, sizes: card_sizes -%}
+  </div>
+  <h3 class="pl-card__title">{{ product.title }}</h3>
+  {%- if show_rate -%}
+    {%- render 'purelane-rating', rating: product.metafields.custom.rating.value, count: product.metafields.custom.review_count.value -%}
+  {%- endif -%}
+  <div class="pl-card__pr">
+    {%- render 'purelane-price', price: product.price, compare_at: product.compare_at_price, discount: 'percent' -%}
+  </div>
+  {%- if product.available -%}
+    {%- form 'product', product, id: 'pl-add-', class: 'pl-card__form' -%}
+      <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+      <button type="submit" name="add" class="pl-btn pl-btn-ghost pl-btn-sm">Add to cart</button>
+    {%- endform -%}
+  {%- else -%}
+    <button type="button" class="pl-btn pl-btn-ghost pl-btn-sm" disabled aria-disabled="true">Sold out</button>
+  {%- endif -%}
+</article>

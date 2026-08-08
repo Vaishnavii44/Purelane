@@ -1,0 +1,7 @@
+{%- comment -%}
+  Purelane badge. Params: text, type = 'pill' (default) | 'flag' | 'save'.
+{%- endcomment -%}
+{%- assign css_class = 'pl-pill' -%}
+{%- if type == 'flag' -%}{%- assign css_class = 'pl-flag' -%}
+{%- elsif type == 'save' -%}{%- assign css_class = 'pl-save' -%}{%- endif -%}
+{%- if text != blank -%}<span class="{{ css_class }}">{{ text }}</span>{%- endif -%}

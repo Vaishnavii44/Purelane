@@ -1,0 +1,9 @@
+{
+  "sections": {
+    "main": {
+      "type": "purelane-lab",
+      "settings": {}
+    }
+  },
+  "order": ["main"]
+}

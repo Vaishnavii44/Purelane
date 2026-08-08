@@ -1,0 +1,31 @@
+{%- comment -%}
+  Purelane responsive product media with a no-image dashed tile fallback.
+  Params:
+    product  (optional) — uses product.featured_image
+    image    (optional) — an image object (overrides product)
+    alt      (optional)
+    sizes    (optional) — e.g. '(min-width: 750px) 25vw, 50vw'
+    widths   (optional) — srcset candidate widths
+    loading  (optional) — 'lazy' (default) | 'eager'
+{%- endcomment -%}
+{%- liquid
+  assign media_image = image
+  if media_image == blank and product != blank
+    assign media_image = product.featured_image
+  endif
+  assign alt_text = alt | default: product.title
+  assign sizes_attr = sizes | default: '(min-width: 750px) 25vw, 50vw'
+  assign widths_attr = widths | default: '120, 200, 300, 400, 600, 800'
+  assign loading_attr = loading | default: 'lazy'
+-%}
+{%- if media_image != blank -%}
+  <div class="pl-media">
+    {% comment %}theme-check-disable RemoteAsset{% endcomment %}
+    {{ media_image | image_tag: loading: loading_attr, widths: widths_attr, sizes: sizes_attr, alt: alt_text }}
+    {% comment %}theme-check-enable RemoteAsset{% endcomment %}
+  </div>
+{%- else -%}
+  <div class="pl-media pl-media--tile" role="img" aria-label="{{ alt_text | default: 'No image' | escape }}">
+    {%- render 'purelane-icon', icon: 'leaf' -%}
+  </div>
+{%- endif -%}

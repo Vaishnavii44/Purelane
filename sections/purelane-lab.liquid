@@ -1,0 +1,57 @@
+{%- comment -%}
+  Purelane component lab — renders the shared product + combo cards for QA.
+  Add via the theme editor, or visit a page using the `page.pl-lab` template.
+{%- endcomment -%}
+{%- liquid
+  assign shop_col = section.settings.shop_collection
+  if shop_col == blank
+    assign shop_col = collections['bestsellers']
+  endif
+  assign combo_col = section.settings.combo_collection
+  if combo_col == blank
+    assign combo_col = collections['combos']
+  endif
+-%}
+<div class="pl-section pl-sec" data-pl-section="lab">
+  <div class="pl-wrap">
+    <div class="pl-panel-head pl-rv">
+      <span class="pl-kicker">Lab</span>
+      <h2 class="pl-d2">Component preview</h2>
+      <div class="pl-rule"><i></i>{%- render 'purelane-icon', icon: 'leaf' -%}<i></i></div>
+    </div>
+
+    <div class="pl-lab-grid">
+      {%- for product in shop_col.products limit: 8 -%}
+        {%- render 'purelane-product-card', product: product -%}
+      {%- else -%}
+        <p class="pl-body-s">No products found — run <code>node --env-file=.env setup/seed.mjs</code>.</p>
+      {%- endfor -%}
+    </div>
+
+    {%- if combo_col.products.size > 0 -%}
+      <div class="pl-lab-rail">
+        {%- for product in combo_col.products limit: 6 -%}
+          {%- render 'purelane-combo-card', product: product -%}
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% style %}
+  #shopify-section-{{ section.id }} .pl-lab-grid { display: grid; gap: 14px; grid-template-columns: repeat(2, 1fr); margin-bottom: 32px; }
+  @media (min-width: 860px) { #shopify-section-{{ section.id }} .pl-lab-grid { grid-template-columns: repeat(4, 1fr); } }
+  #shopify-section-{{ section.id }} .pl-lab-rail { display: grid; gap: 14px; grid-template-columns: 1fr; }
+  @media (min-width: 760px) { #shopify-section-{{ section.id }} .pl-lab-rail { grid-template-columns: repeat(3, 1fr); } }
+{% endstyle %}
+
+{% schema %}
+{
+  "name": "Purelane Lab",
+  "settings": [
+    { "type": "collection", "id": "shop_collection", "label": "Shop collection (cards)" },
+    { "type": "collection", "id": "combo_collection", "label": "Combos collection" }
+  ],
+  "presets": [{ "name": "Purelane Lab" }]
+}
+{% endschema %}

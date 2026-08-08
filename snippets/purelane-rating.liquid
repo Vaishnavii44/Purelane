@@ -1,0 +1,7 @@
+{%- comment -%}
+  Purelane rating line. Params: rating (decimal), count (integer).
+  Renders "★ 4.8 · 237 reviews". Silent if rating is blank.
+{%- endcomment -%}
+{%- if rating != blank -%}
+  <div class="pl-rating"><b>★ {{ rating }}</b>{% if count != blank %} · {{ count }} reviews{% endif %}</div>
+{%- endif -%}

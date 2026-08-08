@@ -1,0 +1,20 @@
+{%- comment -%}
+  Purelane price. Single source of money + computed discount (via money filter).
+  Params:
+    price       (required) — money in cents, e.g. product.price
+    compare_at  (optional) — product.compare_at_price
+    discount    'percent' (default) | 'amount' | 'none'
+{%- endcomment -%}
+{%- assign disc = discount | default: 'percent' -%}
+<div class="pl-price">
+  <span class="pl-price__now">{{ price | money_without_trailing_zeros }}</span>
+  {%- if compare_at and compare_at > price -%}
+    <s class="pl-price__was">{{ compare_at | money_without_trailing_zeros }}</s>
+    {%- if disc == 'percent' -%}
+      {%- assign off = compare_at | minus: price | times: 100.0 | divided_by: compare_at | round -%}
+      <em class="pl-price__off">{{ off }}% off</em>
+    {%- elsif disc == 'amount' -%}
+      <em class="pl-price__off">Save {{ compare_at | minus: price | money_without_trailing_zeros }}</em>
+    {%- endif -%}
+  {%- endif -%}
+</div>

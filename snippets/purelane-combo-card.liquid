@@ -1,0 +1,53 @@
+{%- comment -%}
+  Purelane combo/bundle card (combos rail).
+  Params: product (a bundle product with custom.components etc.)
+  Save amount + discount are computed from compare_at_price − price.
+{%- endcomment -%}
+{%- liquid
+  assign components = product.metafields.custom.components.value
+  assign benefits = product.metafields.custom.component_benefits.value
+  assign count = product.metafields.custom.product_count.value
+  assign flag = product.metafields.custom.flag_text.value
+  assign hero = product.metafields.custom.highlight.value
+  assign has_save = false
+  if product.compare_at_price > product.price
+    assign has_save = true
+  endif
+-%}
+<article class="pl-glass pl-combo pl-rv{% if hero %} is-hero{% endif %}">
+  <div class="pl-combo__tray">
+    {%- if has_save -%}
+      {%- capture save_text -%}You save {{ product.compare_at_price | minus: product.price | money_without_trailing_zeros }}{%- endcapture -%}
+      <span class="pl-combo__save">{%- render 'purelane-badge', text: save_text, type: 'save' -%}</span>
+    {%- endif -%}
+    {%- if flag != blank -%}
+      <span class="pl-combo__flag">{%- render 'purelane-badge', text: flag, type: 'flag' -%}</span>
+    {%- endif -%}
+    <div class="pl-stack">
+      {%- for component in components -%}
+        <span class="pl-stack__it">
+          {%- render 'purelane-product-media', product: component, alt: component.title, sizes: '90px', widths: '80, 120, 180' -%}
+          {%- assign benefit = benefits[forloop.index0] -%}
+          {%- if benefit != blank -%}<span>{{ benefit }}</span>{%- endif -%}
+        </span>
+        {%- unless forloop.last -%}<span class="pl-stack__plus" aria-hidden="true">+</span>{%- endunless -%}
+      {%- endfor -%}
+    </div>
+  </div>
+  <div class="pl-combo__body">
+    <h3 class="pl-combo__title">{{ product.title }}</h3>
+    {%- if count != blank -%}<div class="pl-combo__cnt">{{ count }} products</div>{%- endif -%}
+    <p class="pl-combo__inc">{{ product.description | strip_html | truncatewords: 30 }}</p>
+    <div class="pl-combo__prow">
+      <strong class="pl-combo__price">{{ product.price | money_without_trailing_zeros }}</strong>
+      {%- if has_save -%}
+        <s class="pl-combo__was">{{ product.compare_at_price | money_without_trailing_zeros }}</s>
+        <em class="pl-combo__off">Save {{ product.compare_at_price | minus: product.price | money_without_trailing_zeros }}</em>
+      {%- endif -%}
+    </div>
+    <div class="pl-combo__fine">Inclusive of all taxes &middot; COD available</div>
+    <a class="pl-btn {% if hero %}pl-btn-primary{% else %}pl-btn-ghost{% endif %}" href="{{ product.url }}">
+      Shop bundle {%- render 'purelane-icon', icon: 'arrow', stroke_width: '2.2' -%}
+    </a>
+  </div>
+</article>

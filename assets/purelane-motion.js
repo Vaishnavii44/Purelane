@@ -1,0 +1,117 @@
+/* Purelane motion + theme-editor lifecycle.
+ * - Reveal-on-scroll for .pl-rv (IntersectionObserver, reduced-motion aware).
+ * - Section registry so interactive sections init/teardown correctly in the
+ *   theme editor (shopify:section:load / :unload / :select).
+ *
+ * A section opts in by:
+ *   1) marking its root element  data-pl-section="name"
+ *   2) calling  window.Purelane.register('name', function (root) { ...; return teardownFn; });
+ */
+(function () {
+  'use strict';
+
+  var mql = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+  var REDUCE = !!(mql && mql.matches);
+
+  var P = (window.Purelane = window.Purelane || {});
+  P.reduce = REDUCE;
+  P._inits = P._inits || {};
+  P._teardowns = P._teardowns || new WeakMap();
+
+  /* Reveal .pl-rv elements within a root. */
+  function reveal(root) {
+    var scope = root || document;
+    var els = scope.querySelectorAll ? scope.querySelectorAll('.pl-rv:not(.is-in)') : [];
+    if (!('IntersectionObserver' in window) || REDUCE) {
+      els.forEach(function (el) { el.classList.add('is-in'); });
+      return;
+    }
+    var io = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) {
+            e.target.classList.add('is-in');
+            io.unobserve(e.target);
+          }
+        });
+      },
+      { rootMargin: '0px 0px -12% 0px', threshold: 0.12 }
+    );
+    els.forEach(function (el) { io.observe(el); });
+  }
+  P.reveal = reveal;
+
+  /* Register a section behaviour. initFn(root) may return a teardown function. */
+  P.register = function (name, initFn) {
+    P._inits[name] = initFn;
+    // If a matching section is already in the DOM, initialise it now.
+    document.querySelectorAll('[data-pl-section="' + name + '"]').forEach(function (root) {
+      if (!P._teardowns.has(root)) initSection(root);
+    });
+  };
+
+  function initSection(root) {
+    if (!root) return;
+    reveal(root);
+    var name = root.getAttribute('data-pl-section');
+    var fn = name && P._inits[name];
+    if (typeof fn === 'function' && !P._teardowns.has(root)) {
+      try {
+        var teardown = fn(root);
+        P._teardowns.set(root, typeof teardown === 'function' ? teardown : function () {});
+      } catch (err) {
+        if (window.console) console.warn('[Purelane] init "' + name + '" failed', err);
+      }
+    }
+  }
+  P.initSection = initSection;
+
+  function teardownSection(root) {
+    if (!root) return;
+    var t = P._teardowns.get(root);
+    if (t) {
+      try { t(); } catch (e) { /* noop */ }
+      P._teardowns.delete(root);
+    }
+  }
+
+  function rootWithin(el) {
+    if (!el) return null;
+    if (el.matches && el.matches('[data-pl-section]')) return el;
+    return el.querySelector ? el.querySelector('[data-pl-section]') : null;
+  }
+
+  function boot() {
+    document.querySelectorAll('[data-pl-section]').forEach(initSection);
+    reveal(document);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot, { once: true });
+  } else {
+    boot();
+  }
+
+  /* Theme editor lifecycle. */
+  document.addEventListener('shopify:section:load', function (e) {
+    var root = rootWithin(e.target);
+    if (root) initSection(root);
+    else reveal(e.target);
+  });
+  document.addEventListener('shopify:section:unload', function (e) {
+    teardownSection(rootWithin(e.target));
+  });
+  document.addEventListener('shopify:section:select', function (e) {
+    var root = rootWithin(e.target);
+    var name = root && root.getAttribute('data-pl-section');
+    var fn = name && P._inits[name + ':select'];
+    if (typeof fn === 'function') try { fn(root); } catch (err) { /* noop */ }
+  });
+  document.addEventListener('shopify:block:select', function (e) {
+    var root = rootWithin(e.target.closest ? e.target.closest('[data-pl-section]') : null) ||
+      (e.target.closest && e.target.closest('[data-pl-section]'));
+    var name = root && root.getAttribute('data-pl-section');
+    var fn = name && P._inits[name + ':blockSelect'];
+    if (typeof fn === 'function') try { fn(root, e.detail); } catch (err) { /* noop */ }
+  });
+})();
