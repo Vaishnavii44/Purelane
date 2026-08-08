@@ -7,29 +7,31 @@ computed styles, behaviour) and reviewing our Liquid/CSS/JS.
 ## Section coverage
 
 The prototype renders **13 content sections** (plus a custom header, a right-side
-scene-dot nav rail, and a custom footer). We built the **5 required** ones.
+scene-dot nav rail, and a custom footer). **All are now built.**
 
 | # | Prototype section | Scene | Built? | Notes |
 |---|---|---|---|---|
 | 1 | Hero — "Clean That Lasts" | 1 | ✅ | `purelane-hero` |
-| 2 | Reviews marquee — "That's what they said" | 1 | ✅ | `purelane-reviews` |
-| 3 | Ingredients — "Sourced from nature" | 2 | ❌ | ingredient cards w/ icons |
-| 4 | How it works — "Less scrubbing" | 2 | ❌ | 3 pillars |
-| 5 | Proof — "Why it works" | 3 | ❌ | **auto-rotating product rotator** (interactive) |
-| 6 | Combos — "Best selling combos" | 3 | ✅ | `purelane-combos` |
-| 7 | Bundles — "Build your bundle" | 3 | ✅ | `purelane-bundles` |
+| 2 | Reviews marquee | 1 | ✅ | `purelane-reviews` |
+| 3 | Ingredients — "Sourced from nature" | 2 | ✅ | `purelane-ingredients` (botanical SVGs) |
+| 4 | How it works — "Less scrubbing" | 2 | ✅ | `purelane-pillars` |
+| 5 | Proof — "Why it works" | 3 | ✅ | `purelane-proof` + product rotator |
+| 6 | Combos | 3 | ✅ | `purelane-combos` |
+| 7 | Bundles | 3 | ✅ | `purelane-bundles` |
 | 8 | Shop — "Bestsellers" | 3 | ✅ | `purelane-product-grid` |
-| 9 | Range — "Every room, one shelf" | 3 | ❌ | horizontal product strip |
-| 10 | Why bundles — "The smarter way to shop" | 4 | ❌ | comparison block |
-| 11 | Categories — "Find the right bundle" | 4 | ❌ | 4 category cards |
-| 12 | (scene-4 band) | 4 | ❌ | — |
-| 13 | Club — "Get ₹100 off your first bundle" | 4 | ❌ | newsletter CTA |
-| — | Custom header (logo + nav) | — | ❌ | using stock Dawn header |
-| — | Right-side scene-dot nav rail | — | ❌ | not built |
-| — | Custom footer | — | ❌ | using stock Dawn footer |
+| 9 | Range — "Every room, one shelf" | 3 | ✅ | `purelane-range` (scroll strip) |
+| 10 | Why bundles | 4 | ✅ | `purelane-why-bundles` |
+| 11 | Categories | 4 | ✅ | `purelane-categories` |
+| 12 | Trust bar | 4 | ✅ | `purelane-trust` |
+| 13 | Club — newsletter | 4 | ✅ | `purelane-signup` (Shopify customer form) |
+| — | Custom navpill header | — | ✅ | `purelane-header` (cart opens the drawer) |
+| — | Progress nav rail | — | ✅ | `purelane-rail` + motion runtime |
+| — | Custom footer | — | ✅ | `purelane-footer` |
+| — | Sticky mobile CTA | — | ✅ | `purelane-sticky` |
 
-**5 of 13 sections built (the required set); 8 not built.** Per the original brief these
-were "bonus", but against "match the file exactly" they are real gaps.
+**All 13 sections + chrome built**, homepage reordered to the prototype order, and the
+green "sunlit water" background restored. Verified in a local preview harness at 375 / 768 /
+1440 px (grids collapse correctly, range strip scrolls, rail/sticky show at the right widths).
 
 ## Per-bar assessment
 
@@ -96,10 +98,13 @@ Purelane files, and the commit history is small and conventional (one concern pe
 - **Water background** optimised for Core Web Vitals (feTurbulence → CSS gradients).
 - **Dead PDP/voices CSS and broken nav anchors** dropped; anchors point at real sections.
 
-## Highest-impact gaps to close next
+## Remaining gaps / trade-offs
 
-1. Build the 8 missing sections (ingredients, how-it-works, proof + **product rotator**, range
-   strip, why-bundles, categories, club/newsletter) and the custom header/footer + nav rail.
-2. Match the prototype's section order on the homepage.
-3. Upload real product photography (removes the placeholder tiles).
-4. Run Lighthouse and tune LCP (fonts, background compositing).
+1. **Product photography** — seeded products have no photos, so product cards use the leaf
+   fallback tile instead of bottle shots (a data task: upload images).
+2. **Water ripple** — reproduced with GPU gradient drift instead of the prototype's
+   `feTurbulence` SVG (a deliberate Core Web Vitals optimisation; colour language is exact).
+3. **Lighthouse** — not yet measured; fonts are still render-blocking and the fixed background
+   + backdrop-filter glass are worth profiling.
+4. **Header depth** — the navpill covers brand/menu/search/account/cart (cart opens the
+   drawer); a full mobile slide-out menu behind the burger is a further enhancement.
