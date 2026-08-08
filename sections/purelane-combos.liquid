@@ -1,0 +1,133 @@
+{%- comment -%}
+  Purelane · Best selling combos  (storefront anchor #combos)
+  ---------------------------------------------------------------------------
+  Horizontal, scroll-snapping rail of pre-built bundle products rendered with
+  the shared combo card. Keyboard-focusable for arrow-key scrolling, with a
+  swipe cue and a supporting note. Header copy, source collection, product
+  count and the cue/note are all editor-configurable. Re-reveals correctly in
+  the theme editor via data-pl-section.
+{%- endcomment -%}
+{%- liquid
+  assign anchor = section.settings.anchor | default: 'combos' | handle
+  assign coll = section.settings.collection
+  assign limit = section.settings.count
+-%}
+<section
+  id="{{ anchor }}"
+  class="pl-section pl-combos"
+  data-pl-section="combos"
+  {{ section.shopify_attributes }}
+>
+  <div class="pl-wrap">
+    {%- render 'purelane-section-head',
+      kicker: section.settings.kicker,
+      heading: section.settings.heading,
+      subhead: section.settings.subhead
+    -%}
+
+    {%- if coll != blank and coll.products_count > 0 -%}
+      <div
+        class="pl-comborail pl-rv"
+        tabindex="0"
+        role="group"
+        aria-label="{{ section.settings.heading | default: 'Best selling combos' | escape }}"
+      >
+        {%- for product in coll.products limit: limit -%}
+          {%- render 'purelane-combo-card', product: product, reveal: false -%}
+        {%- endfor -%}
+      </div>
+
+      {%- if section.settings.swipe_hint != blank -%}
+        <div class="pl-swipecue" aria-hidden="true">
+          {%- render 'purelane-icon', icon: 'arrow', stroke_width: '2.2' -%}{{ section.settings.swipe_hint }}
+        </div>
+      {%- endif -%}
+      {%- if section.settings.note != blank -%}
+        <p class="pl-railnote">{{ section.settings.note }}</p>
+      {%- endif -%}
+    {%- else -%}
+      <p class="pl-combos__empty pl-rv">Select a collection of bundle products to display combos.</p>
+    {%- endif -%}
+  </div>
+</section>
+
+{% stylesheet %}
+.pl-comborail {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  margin: 0 -18px;
+  padding: 4px 18px 14px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.pl-comborail::-webkit-scrollbar { display: none; }
+.pl-comborail .pl-combo { flex: 0 0 302px; scroll-snap-align: start; }
+.pl-swipecue {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--pl-paper-3);
+  margin-top: 2px;
+}
+.pl-swipecue svg { width: 16px; height: 16px; }
+.pl-railnote { text-align: center; font-size: 12px; color: var(--pl-paper-3); margin: 14px auto 0; max-width: 62ch; }
+.pl-combos__empty { text-align: center; color: var(--pl-paper-2); }
+@media (max-width: 760px) {
+  .pl-comborail .pl-combo { flex: 0 0 268px; }
+}
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Purelane · Combos",
+  "tag": "section",
+  "class": "pl-section-combos",
+  "settings": [
+    { "type": "header", "content": "Header" },
+    { "type": "text", "id": "kicker", "label": "Kicker", "default": "Pre-built to save you money" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Best selling combos" },
+    {
+      "type": "textarea",
+      "id": "subhead",
+      "label": "Subheading",
+      "default": "Swipe through the boxes people order most. Each one is already priced below buying the same products on their own."
+    },
+    { "type": "header", "content": "Combos" },
+    { "type": "collection", "id": "collection", "label": "Combos collection" },
+    {
+      "type": "range",
+      "id": "count",
+      "label": "Combos to show",
+      "min": 2,
+      "max": 10,
+      "step": 1,
+      "default": 6
+    },
+    { "type": "header", "content": "Rail" },
+    { "type": "text", "id": "swipe_hint", "label": "Swipe cue", "default": "Swipe for more combos" },
+    {
+      "type": "textarea",
+      "id": "note",
+      "label": "Supporting note",
+      "default": "Tapping \"Shop bundle\" opens the product with these items included. You can still swap anything before you pay."
+    },
+    { "type": "header", "content": "Advanced" },
+    {
+      "type": "text",
+      "id": "anchor",
+      "label": "Anchor ID",
+      "default": "combos",
+      "info": "Used for on-page navigation links such as #combos."
+    }
+  ],
+  "presets": [{ "name": "Purelane · Combos" }]
+}
+{% endschema %}

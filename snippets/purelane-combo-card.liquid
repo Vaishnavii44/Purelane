@@ -13,8 +13,16 @@
   if product.compare_at_price > product.price
     assign has_save = true
   endif
+  assign rv = reveal
+  if rv == nil
+    assign rv = true
+  endif
+  assign rv_cls = ''
+  if rv
+    assign rv_cls = ' pl-rv'
+  endif
 -%}
-<article class="pl-glass pl-combo pl-rv{% if hero %} is-hero{% endif %}">
+<article class="pl-glass pl-combo{{ rv_cls }}{% if hero %} is-hero{% endif %}">
   <div class="pl-combo__tray">
     {%- if has_save -%}
       {%- capture save_text -%}You save {{ product.compare_at_price | minus: product.price | money_without_trailing_zeros }}{%- endcapture -%}
